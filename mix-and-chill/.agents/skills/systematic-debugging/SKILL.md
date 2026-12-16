@@ -174,11 +174,14 @@ You MUST complete each phase before proceeding to the next.
    - Automated test if possible
    - One-off test script if no framework
    - MUST have before fixing
-   - Use the `superpowers:test-driven-development` skill for writing proper failing tests
+   - Use `tdd-react` for regression-test planning and test-driven implementation
+   - Follow the test-plan and test-file approval gates in `AGENTS.md` and
+     `tdd-react`; do not change test files before the required approval
 
 2. **Implement Single Fix**
    - Address the root cause identified
    - ONE change at a time
+   - Implement only after required approval
    - No "while I'm here" improvements
    - No bundled refactoring
 
@@ -186,7 +189,7 @@ You MUST complete each phase before proceeding to the next.
    - Test passes now?
    - No other tests broken?
    - Issue actually resolved?
-   - Use the `superpowers:verification-before-completion` skill before claiming success
+   - Use `verification-before-completion` before claiming success
 
 4. **If Fix Doesn't Work**
    - STOP
@@ -210,6 +213,100 @@ You MUST complete each phase before proceeding to the next.
    **Discuss with your human partner before attempting more fixes**
 
    This is NOT a failed hypothesis - this is a wrong architecture.
+
+## Reference-First Visual Debugging
+
+Use this path when the reported bug is a visual regression or a mismatch
+with an approved design reference.
+
+When an approved reference exists:
+
+- Treat it and `design/DESIGN_SYSTEM.md` as the binding visual source.
+  Do not reinterpret, redesign, or change the approved design to hide a
+  symptom.
+- Reproduce the same route, relevant UI state, and reference viewport.
+  Compare the actual browser rendering with the reference; use
+  `visual-qa` for browser screenshots and visual verification.
+- Record concrete visual differences before proposing a fix. Use
+  measurable reference-versus-implementation values in CSS pixels where
+  applicable.
+- Identify affected React components and CSS selectors. Inspect the DOM,
+  computed CSS values, cascade, and element bounding boxes.
+- Trace incorrect dimensions, spacing, proportions, image treatment, or
+  hierarchy through the component and style ownership until the
+  responsible implementation is identified.
+- Treat CSS or React explanations as hypotheses until browser or code
+  evidence confirms them. Fix the root cause, not the visible symptom.
+- If the cause cannot be corrected without changing an approved visual
+  decision, stop and ask for approval before implementation.
+
+Without an approved visual reference, investigate visual issues against
+`design/DESIGN_SYSTEM.md`, design tokens, and accepted requirements.
+Fundamental design decisions still require approval; use `frontend-design`
+for those open decisions.
+
+## CSS and Layout Debugging
+
+For layout symptoms, investigate the relevant causes, including:
+
+- CSS specificity, cascade, and unintended overrides
+- Container sizing, Grid, and Flexbox behavior
+- Incorrect widths, heights, or unjustified minimum heights
+- Margin, padding, and spacing interactions
+- Responsive breakpoints and intermediate widths
+- Image crops, `object-fit`, and aspect ratios
+- Layout shifts during content or image loading
+- Overflow and overlapping elements
+
+Use measured expected-versus-actual values when available. With an approved
+reference, derive the expected value from that reference or the design
+system and record the actual value and difference in CSS pixels. Do not
+invent tolerances. Use `css-design-system-review` for specialized CSS and
+layout review and recommendations, then incorporate its findings into this
+root-cause investigation. Preserve approved visual decisions.
+
+## React and Interaction Debugging
+
+Investigate the data and interaction path as well as the visible symptom.
+Check relevant:
+
+- Component state and props
+- Unnecessary re-renders when they plausibly cause the issue
+- Race conditions and asynchronous requests
+- Stale API responses and request cancellation
+- Event handlers and event ordering
+- Incorrect loading, empty, error, or success states
+- Accessibility behavior affected by the bug
+
+Follow values and events through the responsible components and API
+boundaries. Verify the proposed cause with a minimal reproduction or
+controlled test before changing implementation.
+
+## Collaboration with Other Skills
+
+Keep ownership clear and delegate only the relevant part of the
+investigation; do not duplicate another skill's complete workflow:
+
+This skill owns the end-to-end root-cause investigation for functional,
+visual, and technical failures. Specialist skills contribute domain
+analysis or verification evidence without replacing that investigation.
+
+- `frontend-design`: approved design authority and unresolved design
+  decisions; never authorize an independent redesign.
+- `css-design-system-review`: specialized CSS, cascade, token, and layout
+  review and recommendations; provide findings to this root-cause
+  investigation and preserve approved visual decisions.
+- `visual-qa`: actual browser screenshots, reference comparison, and
+  visual verification; provide browser evidence for this root-cause
+  investigation when diagnosing visual issues.
+- `ux-interaction-design`: user journeys and interaction behavior.
+- `verification-before-completion`: current evidence and completion status
+  after a fix.
+- `tdd-react`: regression-test planning and test-driven implementation.
+
+Use the applicable handoff without treating it as proof that the issue is
+fixed. Verify the implemented fix against the original reproduction and
+the relevant regression checks before reporting its status.
 
 ## Red Flags - STOP and Follow Process
 

@@ -59,7 +59,8 @@ Installiere keine zusätzlichen Abhängigkeiten ohne Freigabe.
 
 ## 5. Verfügbare Skills
 
-Die projektspezifischen Skills befinden sich unter:
+Das Projekt verwendet ausschließlich OpenAI Codex. Codex-Projektskills
+befinden sich ausschließlich unter:
 
 .agents/skills/
 
@@ -67,7 +68,15 @@ Verwende die zur Aufgabe passenden Skills.
 Lies deren SKILL.md, bevor du den jeweiligen Workflow ausführst.
 Aktiviere nicht automatisch alle Skills für jede Aufgabe.
 
-### Externe Skills
+`.agents/skills/` ist der einzige Skill-Speicherort dieses Projekts.
+`.claude/skills/` wird nicht verwendet; Claude-Skills werden weder
+synchronisiert noch neu erstellt. Erstelle keine `CLAUDE.md`.
+
+### Externe Herkunft (lokal installierte Codex-Skills)
+
+„Externe Herkunft“ beschreibt die Herkunft der Skills, nicht ihren
+Speicherort. Diese Skills liegen lokal unter `.agents/skills/` und werden
+von Codex als Projektskills geladen.
 
 | Skill                          | Verantwortung                            |
 | ------------------------------ | ---------------------------------------- |
@@ -77,7 +86,7 @@ Aktiviere nicht automatisch alle Skills für jede Aufgabe.
 | systematic-debugging           | Systematische Fehleranalyse              |
 | verification-before-completion | Nachweis erfolgreicher Prüfungen         |
 
-### Eigene Skills
+### Eigene Projektskills (lokale Codex-Skills)
 
 | Skill                    | Verantwortung                          |
 | ------------------------ | -------------------------------------- |
@@ -421,7 +430,11 @@ Anforderungen in Abschnitt 9.
 - Führe keine destruktiven Git-Befehle aus.
 - Lösche keine Dateien ohne Freigabe.
 - Erstelle keine Commits ohne Freigabe.
-- Veröffentliche keinen Code ohne Freigabe.
+- Führe Git Pushes und sonstige Veröffentlichungen nur nach Freigabe aus.
+- Verwende `verification-before-completion` vor Git Commit, Git Push,
+  Pull Request, Aufgabenabschluss und Wechsel zur nächsten
+  Entwicklungsphase. Die Verifikation ersetzt keine erforderliche
+  Freigabe.
 - Verändere keine Skills ohne Freigabe.
 - Ändere die AGENTS.md nur nach ausdrücklicher Benutzerfreigabe.
 

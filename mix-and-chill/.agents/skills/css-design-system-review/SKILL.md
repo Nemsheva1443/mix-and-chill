@@ -37,17 +37,40 @@ Installiere keine UI-Bibliotheken ohne Freigabe.
 Behaupte nicht, dass eine Richtlinie geprüft wurde,
 wenn die Quelle nicht zugänglich war.
 
+Allgemeine Standards sind keine Erlaubnis, eine freigegebene visuelle
+Entscheidung zu verändern. Bei einem Konflikt gelten die Prioritäten und
+Rückfragepflicht aus `AGENTS.md`.
+
 ## 2. Projektanalyse
 
 - Lies zuerst die AGENTS.md, sofern vorhanden.
 - Analysiere vorhandene CSS-Dateien und Komponenten.
 - Identifiziere das bestehende Designsystem.
 - Prüfe vorhandene Design Tokens.
-- Berücksichtige den freigegebenen Designentwurf.
-- Untersuche das tatsächliche Layout im Browser,
-  sofern ein Browser verfügbar ist.
+- Ermittle, ob eine visuelle Referenz ausdrücklich freigegeben wurde.
+- Berücksichtige die freigegebene Referenz und das Designsystem.
+- Untersuche die tatsächliche Umsetzung im Browser im Rahmen der
+  verbindlichen Visual QA aus `AGENTS.md`.
 
 Triff keine unbelegten Annahmen über die Darstellung.
+
+### Review mit freigegebener Referenz
+
+Behandle die freigegebene Referenz als verbindlichen Vergleichsmaßstab.
+Prüfe die tatsächliche CSS-Umsetzung gegen Referenz und Designsystem.
+Bewerte nicht nach persönlichen Designpräferenzen und entwickle keine
+alternative Gestaltung. Schlage keine eigenständigen Änderungen an
+freigegebenen visuellen Eigenschaften vor. Wenn eine Vorgabe mit CSS,
+Responsive-Anforderungen, Funktion oder Accessibility kollidiert, beschreibe
+den Konflikt und frage vor einer Änderung nach.
+
+### Review ohne freigegebene Referenz
+
+Bewerte allgemeine CSS-, Responsive- und Designsystemqualität und schlage
+sinnvolle Verbesserungen vor. Grundlegende Gestaltungsentscheidungen sind
+an `frontend-design` zu übergeben und müssen vor der Implementierung
+freigegeben werden. Wenn der Freigabestatus einer vorhandenen Referenz unklar
+ist, kläre ihn vor der Bewertung.
 
 ## 3. Design Tokens
 
@@ -65,6 +88,9 @@ Prüfe die konsistente Verwendung von:
 
 Bevorzuge zentrale CSS Custom Properties.
 Vermeide unnötig wiederholte und widersprüchliche Werte.
+Vergleiche bei freigegebener Referenz die verwendeten Werte mit den
+verbindlichen Tokens aus `design/DESIGN_SYSTEM.md`. CSS-Optimierungen dürfen
+keine freigegebenen visuellen Eigenschaften verändern.
 
 ## 4. Spacing System
 
@@ -95,6 +121,9 @@ Prüfe insbesondere:
 
 Vermeide unbegründete Leerräume.
 Nutze Whitespace bewusst zur visuellen Gliederung.
+
+Bei freigegebener Referenz erfasse die relevanten Abstände und Leerflächen
+als messbare Soll-/Ist-Werte in CSS-Pixeln.
 
 ## 5. Layout Engineering
 
@@ -127,6 +156,12 @@ Vermeide:
 Behebe die Ursache eines Layoutproblems,
 nicht nur das sichtbare Symptom.
 
+Bei freigegebener Referenz vergleiche tatsächliche Elementpositionen,
+Breiten und Höhen, Containergrößen, Hero-Proportionen, Grid- oder
+Flex-Aufteilungen und Abschnittsabstände mit dem Referenzbild und dem
+Designsystem. Erfasse für wichtige Elemente insbesondere deren Position
+(`x`/`y`), Breite und Höhe im jeweiligen Viewport.
+
 ## 6. Cards und visuelle Proportionen
 
 Prüfe insbesondere:
@@ -146,9 +181,16 @@ unnötige Leerflächen oder abgeschnittene Inhalte entstehen.
 
 Vermeide überdimensionierte Container mit wenig Inhalt.
 
+Bei freigegebener Referenz prüfe Kartenbreite, Kartenhöhe, Bildverhältnis,
+Innenabstände und das Verhältnis der Karten zum umgebenden Layout gegen die
+Referenz. Schlage keine alternative Kartenkomposition vor.
+
 ## 7. Responsive Design
 
-Prüfe mindestens folgende Viewport-Breiten:
+Prüfe alle in `AGENTS.md`, `design/DESIGN_SYSTEM.md` und der Aufgabe
+vereinbarten Viewports sowie kritische Zwischenbreiten. Zusätzlich sind
+mindestens folgende Viewport-Breiten abzudecken; diese Mindestliste ersetzt
+keine weiteren Projektvorgaben:
 
 - 320px
 - 390px
@@ -156,8 +198,6 @@ Prüfe mindestens folgende Viewport-Breiten:
 - 1024px
 - 1440px
 - 1920px
-
-Prüfe zusätzlich kritische Zwischenbreiten.
 
 Berücksichtige:
 
@@ -171,12 +211,17 @@ Berücksichtige:
 - Touch-Bedienung
 - Horizontalen Overflow
 
-Prüfe das Verhalten bei Browser-Zoom separat.
+Prüfe den tatsächlichen Browser-Zoom ausdrücklich bei 200 Prozent und
+dokumentiere Viewport und Ergebnis. CSS-`zoom`, `transform: scale()` oder
+eine verkleinerte Darstellung gelten nicht als Browser-Zoom-Prüfung.
 
-Inhalte dürfen bei 200 Prozent Zoom nicht
-verloren gehen oder unbedienbar werden.
+Prüfe bei allen vereinbarten Viewports und bei 200 Prozent Zoom:
 
-Berücksichtige die WCAG-Anforderungen an Reflow.
+- Horizontales Overflow
+- Überlappungen
+- Abgeschnittene Inhalte
+- Unbeabsichtigte Änderungen der visuellen Hierarchie
+- Reflow und Bedienbarkeit
 
 Vermeide Layouts, die nur bei einer bestimmten
 Bildschirmgröße korrekt funktionieren.
@@ -215,6 +260,10 @@ Verhindere verzerrte Bilder und springende Layouts.
 
 Berücksichtige unterschiedliche Bildformate
 und dynamisch geladene API-Inhalte.
+
+Bei freigegebener Referenz vergleiche Bildseitenverhältnisse und
+Bildkomposition mit der Vorgabe. Dynamische Bildinhalte rechtfertigen keine
+eigenständige Änderung an den festgelegten Bildflächen oder am Layout.
 
 ## 10. UI-Zustände und Accessibility
 
@@ -257,12 +306,26 @@ Vermeide unnötige Abstraktionen.
 Nutze vorhandene Design Tokens und Komponenten,
 bevor neue Varianten eingeführt werden.
 
+Prüfe außerdem:
+
+- Redundante CSS-Regeln und unnötige `!important`-Deklarationen
+- Unbeabsichtigte globale Überschreibungen
+- CSS-Spezifität und Kaskadenkonflikte
+- Konsistenz und Wiederverwendung von Breakpoints
+- CSS Custom Properties und unerwartete Token-Abweichungen
+
+CSS-Optimierungen müssen wartbar sein und dürfen bei freigegebener Referenz
+keine freigegebenen Farben, Maße, Proportionen, Abstände oder Hierarchien
+verändern.
+
 ## 12. Visual QA und Zusammenarbeit
 
 Nutze visual-qa für reproduzierbare Browser-Prüfungen.
 
-Vergleiche die implementierte Oberfläche
-mit dem freigegebenen Designentwurf.
+Bei freigegebener Referenz vergleiche die tatsächlich gerenderte Oberfläche
+mit der Referenz und dem Designsystem. Folge dazu `AGENTS.md` und
+`frontend-design`; dieser Skill prüft die CSS-Umsetzung und schlägt kein
+eigenständiges Redesign vor.
 
 Berücksichtige:
 
@@ -279,26 +342,56 @@ Analysiere dokumentierte visuelle Abweichungen
 anhand konkreter CSS-Selektoren und Eigenschaften.
 
 Identifiziere die technische Ursache
-und schlage minimale Änderungen vor.
+und schlage minimale, vorgabenkonforme Änderungen vor. Bei freigegebener
+Referenz müssen diese die festgelegte Gestaltung erhalten. Ohne freigegebene
+Referenz dürfen sinnvolle Verbesserungen vorgeschlagen werden; grundlegende
+Designentscheidungen sind zur Freigabe vorzulegen.
+
+Dokumentiere jede relevante Abweichung mit Viewport und UI-Zustand.
+Kennzeichne ausdrücklich die Quelle des jeweiligen Soll-Werts und
+unterscheide nach Referenzmodus:
+
+Bei freigegebener visueller Referenz:
+
+- Referenzwert (Soll; Quelle: freigegebene visuelle Referenz)
+- Implementierungswert (Ist)
+- Differenz in CSS-Pixeln
+- Betroffener CSS-Selektor
+- Technische Ursache
+- Priorität
+
+Ohne freigegebene visuelle Referenz:
+
+- Erwarteter Wert (Quelle: Design Tokens, Spezifikation oder technische
+  Anforderungen)
+- Tatsächlicher Implementierungswert
+- Festgestellte Abweichung
+- Technische Ursache
+- Priorität
 
 Nutze web-design-guidelines für weiterführende
 Usability- und Accessibility-Prüfungen.
 
 Kennzeichne Prüfungen, die nicht durchgeführt
-werden konnten, ausdrücklich als ungeprüft.
+werden konnten, ausdrücklich als ungeprüft. Verweise für den visuellen
+Abschluss auf die verbindlichen Anforderungen in `AGENTS.md` und `visual-qa`.
 
 ## Ausgabeformat
 
 1. Kurzbewertung
-2. Kritische Layout-Probleme
-3. Wichtige CSS-Verbesserungen
-4. Optionale Designverbesserungen
-5. Betroffene Dateien und CSS-Selektoren
-6. Technische Ursachen und konkrete Lösungsvorschläge
-7. Responsive-Prüfergebnisse
+2. Referenzmodus und Prüfumfang
+3. Kritische und wichtige messbare Abweichungen
+4. Betroffene Dateien und CSS-Selektoren
+5. Technische Ursachen und minimale, vorgabenkonforme Lösungsvorschläge
+6. CSS-Engineering- und Tokenbefunde
+7. Responsive-Prüfergebnisse einschließlich 200-%-Browser-Zoom
 8. Accessibility-Hinweise
-9. Minimaler Änderungsplan
-10. Offene oder nicht durchgeführte Prüfungen
+9. Offene oder nicht durchgeführte Prüfungen
+
+Ohne freigegebene Referenz können sinnvolle CSS- und Designsystem-
+Verbesserungen zusätzlich aufgeführt werden. Mit freigegebener Referenz
+werden keine alternativen Gestaltungsvorschläge ausgegeben; Konflikte
+erscheinen als offene Rückfragen.
 
 ## Grenzen
 
