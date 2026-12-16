@@ -117,10 +117,18 @@ Verwende bei UI-Aufgaben:
 - frontend-design
 - ux-interaction-design
 
-Erstelle ein konsistentes Design- und Interaktionskonzept.
-Berücksichtige Mobile, Tablet und Desktop.
+Beachte die verbindliche Designgrundlage in Abschnitt 8 und die CSS- und
+Responsive-Regeln in Abschnitt 9.
 
-Warte bei grundlegenden Designentscheidungen auf Freigabe.
+Wenn bereits eine visuelle Referenz freigegeben wurde, entwickle kein neues
+Designkonzept und keine alternativen Layouts. Ermittle nur noch offene
+Entscheidungen und frage bei Konflikten vor der Implementierung nach.
+
+Wenn keine visuelle Referenz freigegeben wurde, entwickle ein Design- und
+Interaktionskonzept. Warte bei grundlegenden Designentscheidungen auf
+Freigabe.
+
+Berücksichtige Mobile, Tablet und Desktop gemäß Abschnitt 9.
 
 ### Phase 4 – Testplanung
 
@@ -148,8 +156,8 @@ Verwende bei UI-Änderungen:
 - web-design-guidelines
 - visual-qa
 
-Prüfe die tatsächliche Darstellung im Browser,
-sofern geeignete Werkzeuge verfügbar sind.
+Führe nach jeder relevanten UI-Änderung die verbindliche Visual QA aus
+Abschnitt 9 durch und dokumentiere deren Ergebnis.
 
 ### Phase 7 – Debugging und Refactoring
 
@@ -174,11 +182,13 @@ Führe vorhandene und relevante Prüfungen aus:
 - Tests
 - Lint
 - Build
-- Browser-Prüfungen
+- Funktionale Browser-Prüfungen, sofern erforderlich
+- Visuelle Browser-Prüfungen gemäß Abschnitt 9
 - Git-Diff
 
-Melde nur tatsächlich durchgeführte Prüfungen
-und nachgewiesene Ergebnisse.
+Funktionale und visuelle Ergebnisse sind getrennt nachzuweisen. Melde nur
+tatsächlich durchgeführte Prüfungen und nachgewiesene Ergebnisse. Nicht
+durchgeführte Prüfungen müssen ausdrücklich als offen dokumentiert werden.
 
 ## 7. React-Architektur
 
@@ -196,33 +206,71 @@ und nachgewiesene Ergebnisse.
 
 ## 8. UI- und UX-Qualität
 
-Entwickle eine eigenständige visuelle Identität.
+### Verbindliche Designgrundlage und Prioritäten
 
-Die Anwendung soll folgende Eigenschaften besitzen:
+Eine ausdrücklich freigegebene visuelle Referenz ist die verbindliche
+Grundlage jeder UI-Implementierung. Sie ist keine Inspiration und kein
+unverbindlicher Designvorschlag. Die freigegebene Komposition ist
+möglichst originalgetreu umzusetzen.
 
-- Modern
-- Hochwertig
-- Übersichtlich
-- Intuitiv
-- Responsiv
-- Barrierearm
-- Visuell konsistent
-- Professionell
+Für visuelle und fachliche Gestaltungsentscheidungen gilt folgende
+Priorität:
 
-Vermeide austauschbare Standard-Layouts.
+1. Aktuelle ausdrückliche Benutzeranweisungen
+2. Freigegebene visuelle Referenz
+3. `design/DESIGN_SYSTEM.md`
+4. Diese `AGENTS.md`
+5. Projektspezifische Skills
+6. Allgemeine Design- und Engineering-Prinzipien
 
-Berücksichtige:
+Diese Priorität hebt keine technischen, funktionalen, sicherheits- oder
+datenschutzrelevanten Projektvorgaben auf. Solche Vorgaben bleiben
+verbindlich. Bei einem Konflikt zwischen Benutzeranforderungen, visueller
+Referenz, Designsystem oder technischen, funktionalen beziehungsweise
+sicherheitsrelevanten Vorgaben muss der Agent vor der Implementierung
+nachfragen. Es darf keine Konfliktlösung oder Designänderung eigenständig
+angenommen werden.
 
+`design/DESIGN_SYSTEM.md` definiert die verbindlichen technischen
+Gestaltungsregeln. Allgemeine Design-Skills dürfen keine eigenständigen
+Änderungen an bereits freigegebenen Designentscheidungen begründen.
+Kreative Designprinzipien gelten nur für Bereiche, für die keine konkrete
+visuelle Entscheidung freigegeben wurde.
+
+Ohne ausdrückliche Freigabe dürfen insbesondere folgende Eigenschaften
+nicht eigenständig verändert werden:
+
+- Layout und Seitenstruktur
+- Größenverhältnisse und Proportionen
 - Visuelle Hierarchie
-- Informationsarchitektur
-- Klare Navigation
-- Konsistente Typografie
-- Verständliche Benutzeraktionen
-- Hochwertige Getränkefotografien
+- Abstände und Informationsdichte
+- Typografie und Farbpalette
+- Bildkomposition
+- Reihenfolge der Sektionen
+- Freigegebene Navigation, Texte und sichtbare Sektionen
+
+Funktionale Änderungen müssen die freigegebene visuelle Gestaltung
+bewahren. Eine technisch notwendige oder fachlich erforderliche sichtbare
+Änderung ist vor der Implementierung zu beschreiben und freigeben zu lassen.
+API-basierte Inhalte und funktional erforderliche UI-Zustände richten sich
+nach den freigegebenen Anforderungen und tatsächlichen Daten. Sie dürfen
+keine eigenständige Änderung an Layout, Hierarchie oder Bildkomposition
+begründen.
+
+### Allgemeine Qualitätsziele für nicht festgelegte Details
+
+Für Bereiche ohne konkrete visuelle Vorgabe soll die Anwendung modern,
+hochwertig, übersichtlich, intuitiv, responsiv, barrierearm, visuell
+konsistent und professionell gestaltet sein. Vermeide dort austauschbare
+Standard-Layouts.
+
+Berücksichtige bei offenen Gestaltungsentscheidungen:
+
+- Visuelle Hierarchie und Informationsarchitektur
+- Klare Navigation und verständliche Benutzeraktionen
+- Konsistente Typografie und hochwertige Getränkefotografien
 - Sinnvolle Microinteractions
 - Verständliche UI-Zustände
-
-Respektiere das freigegebene Designkonzept.
 
 ## 9. CSS und Designsystem
 
@@ -259,7 +307,36 @@ Vermeide:
 - Verzerrte Bilder
 - Unnötige CSS-Überschreibungen
 
-Prüfe Layout und Browser-Zoom separat.
+Setze eine freigegebene visuelle Referenz und die verbindlichen Regeln aus
+`design/DESIGN_SYSTEM.md` um. Verändere keine dort festgelegte Gestaltung
+aufgrund persönlicher Präferenzen oder allgemeiner Designempfehlungen.
+
+Bei einer UI-Änderung müssen:
+
+1. Browser-Screenshots der betroffenen Ansicht erstellt werden.
+2. Dieselben Viewports wie in der Referenz verwendet werden.
+3. Referenz und Implementierung visuell verglichen werden.
+4. Abweichungen identifiziert und korrigiert werden.
+5. Responsive Ansichten separat überprüft werden.
+
+Der Vergleich darf sich nicht auf den allgemeinen Gesamteindruck
+beschränken. Erfasse für die wichtigsten Komponenten ihre Abmessungen,
+Positionen, Abstände und Proportionen in CSS-Pixeln. Dokumentiere relevante
+Abweichungen mit Referenzwert, Ist-Wert und Differenz, zum Beispiel:
+`Hero-Höhe: Referenz 380 px, Ist 420 px, Abweichung +40 px`.
+
+Bei einer einzelnen statischen Referenz ist deren native Größe der
+verbindliche Vergleichsviewport. Responsive Prüfungen erfolgen zusätzlich
+bei 320, 390, 768, 1024, 1440 und 1920 CSS-Pixeln sowie an kritischen
+Zwischenbreiten. Zusätzliche Viewports, die in
+`design/DESIGN_SYSTEM.md` ausdrücklich als QA-Ziele festgelegt wurden,
+sind ebenfalls zu prüfen.
+
+Prüfe den tatsächlichen Browser-Zoom ausdrücklich bei 200 Prozent und
+dokumentiere das Ergebnis. CSS-`zoom`, `transform: scale()` oder eine
+verkleinerte Darstellung gelten nicht als Browser-Zoom-Prüfung.
+Wenn eine Browser- oder Screenshotprüfung nicht möglich ist, dokumentiere
+sie ausdrücklich als nicht durchgeführt.
 
 ## 10. Accessibility
 
@@ -331,7 +408,10 @@ Verwende tdd-react.
 - Schwäche keine Tests ab, um Erfolg zu erzwingen.
 - Führe relevante Tests nach Änderungen erneut aus.
 
-Visuelle Browser-Prüfungen ergänzen automatisierte Tests.
+Visuelle Browser-Prüfungen sind von automatisierten Funktionstests getrennt
+zu bewerten und bei UI-Änderungen verpflichtend. Tests, Lint und Build
+belegen keine visuelle Übereinstimmung. Für die Visual QA gelten die
+Anforderungen in Abschnitt 9.
 
 ## 14. Git und Sicherheit
 
@@ -343,7 +423,7 @@ Visuelle Browser-Prüfungen ergänzen automatisierte Tests.
 - Erstelle keine Commits ohne Freigabe.
 - Veröffentliche keinen Code ohne Freigabe.
 - Verändere keine Skills ohne Freigabe.
-- Verändere die AGENTS.md nicht eigenständig.
+- Ändere die AGENTS.md nur nach ausdrücklicher Benutzerfreigabe.
 
 Halte Änderungen klein und nachvollziehbar.
 
@@ -365,10 +445,31 @@ Eine Aufgabe gilt als abgeschlossen, wenn:
 - Die Akzeptanzkriterien überprüft wurden.
 - Relevante Tests erfolgreich ausgeführt wurden.
 - Vorhandene Lint- und Build-Prüfungen erfolgreich sind.
-- Betroffene UI-Bereiche visuell geprüft wurden.
 - Keine bekannten kritischen Fehler offen sind.
 - Der Git-Diff auf unbeabsichtigte Änderungen geprüft wurde.
 - Ergebnisse und verbleibende Einschränkungen dokumentiert sind.
 
-Falls erforderliche Prüfungen nicht möglich sind,
-melde die Aufgabe nicht als vollständig verifiziert.
+Bei UI-Aufgaben müssen funktionale und visuelle Qualität zusätzlich getrennt
+nachgewiesen werden:
+
+### Funktionale Abnahme
+
+- Relevante Funktionstests sind erfolgreich.
+- Die vereinbarten funktionalen Akzeptanzkriterien sind überprüft.
+- Lint und Build sind erfolgreich, sofern entsprechende Projektbefehle
+  vorhanden sind.
+
+### Visuelle Abnahme
+
+- Die freigegebene Designreferenz und `design/DESIGN_SYSTEM.md` wurden
+  eingehalten.
+- Die Visual QA gemäß Abschnitt 9 wurde erfolgreich abgeschlossen.
+- Responsive Ansichten wurden separat überprüft.
+- Der tatsächliche Browser-Zoom bei 200 Prozent wurde geprüft.
+- Nicht durchgeführte Prüfungen und verbleibende Abweichungen sind
+  ausdrücklich als offen dokumentiert.
+
+Ein erfolgreicher Test, Lint oder Build beweist nicht, dass das Design
+korrekt umgesetzt wurde. Falls eine erforderliche funktionale oder visuelle
+Prüfung nicht möglich ist oder fehlschlägt, darf die Aufgabe nicht als
+vollständig abgeschlossen gemeldet werden.
