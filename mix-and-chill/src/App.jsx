@@ -10,6 +10,7 @@ import {
   DrinkCard,
   FavoritesDialog,
   HeroSection,
+  SearchDialog,
   NonAlcoholicPromotion,
   NonAlcoholicSelection,
   OccasionSection,
@@ -117,6 +118,8 @@ function selectFeaturedDrinks(drinks, heroDrink) {
 }
 
 function App() {
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const searchTrigger = useRef(null)
   const [query, setQuery] = useState('')
   const [submittedQuery, setSubmittedQuery] = useState('')
   const [cocktails, setCocktails] = useState(null)
@@ -406,7 +409,22 @@ function App() {
     }
   }
 
+  function handleCloseSearch() {
+    activeRequest.current?.abort()
+    activeRequest.current = null
+    setIsLoading(false)
+    setIsSearchOpen(false)
+    searchTrigger.current?.focus()
+  }
+
+  function handleOpenSearch(trigger) {
+    setIsFavoritesOpen(false)
+    searchTrigger.current = trigger
+    setIsSearchOpen(true)
+  }
+
   function handleFavoritesClick(trigger) {
+    handleCloseSearch()
     favoritesTrigger.current = trigger
     setIsFavoritesOpen(true)
   }
@@ -492,7 +510,10 @@ function App() {
     recipeRequest.current?.controller?.abort()
     const request = requestDetailsById(drink.id, { retry })
     recipeRequest.current = request
-    recipeFocusReturn.current = focusTarget
+    recipeFocusReturn.current = isSearchOpen ? searchTrigger.current : focusTarget
+    if (isSearchOpen) {
+      handleCloseSearch()
+    }
     const cachedDetails = detailsCache.current.get(drink.id)
 
     if (request.error) {
@@ -583,13 +604,60 @@ function App() {
     }
   }, [isFavoritesOpen])
 
+  const searchResults = (
+    <section
+    className="search-results"
+    aria-label="Suchergebnisse"
+    aria-busy={isLoading}
+  >
+    {isLoading && (
+      <p className="search-message" role="status">
+        Wir suchen passende Drinks für „{submittedQuery}“ …
+      </p>
+    )}
+
+    {errorMessage && (
+      <p className="search-message search-message--error" role="alert">
+        {errorMessage}
+      </p>
+    )}
+
+    {cocktails?.length === 0 && !errorMessage && !isLoading && (
+      <p className="search-message">
+        Für „{submittedQuery}“ wurden keine Drinks gefunden.
+      </p>
+    )}
+
+    {cocktails?.length > 0 && (
+      <>
+        <div className="search-results__heading">
+          <p className="eyebrow">Für deinen Moment</p>
+          <h2>Suchergebnisse für „{submittedQuery}“</h2>
+        </div>
+        <div className="cocktail-grid">
+          {cocktails.map((cocktail) => (
+            <DrinkCard
+              key={cocktail.id}
+              drink={cocktail}
+              isFavorite={favorites.some(
+                (favorite) => favorite.id === cocktail.id,
+              )}
+              onToggleFavorite={handleToggleFavorite}
+              onOpenRecipe={handleOpenRecipe}
+            />
+          ))}
+        </div>
+      </>
+    )}
+  </section>
+  )
+
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main">
         Zum Inhalt springen
       </a>
 
-      <SiteHeader onFavoritesClick={handleFavoritesClick} />
       {favoriteState.errorMessage && (
         <p className="favorites-storage-error" role="alert">
           {favoriteState.errorMessage}
@@ -619,59 +687,24 @@ function App() {
       )}
 
       <main id="main">
-        <HeroSection
-          query={query}
-          onQueryChange={setQuery}
-          onSearch={handleSearch}
-          featuredDrink={heroDrink}
-          featuredStatus={cocktailCollection.status}
-        />
-
-        <section
-          className="search-results"
-          aria-label="Suchergebnisse"
-          aria-busy={isLoading}
-        >
-          {isLoading && (
-            <p className="search-message" role="status">
-              Wir suchen passende Drinks für „{submittedQuery}“ …
-            </p>
-          )}
-
-          {errorMessage && (
-            <p className="search-message search-message--error" role="alert">
-              {errorMessage}
-            </p>
-          )}
-
-          {cocktails?.length === 0 && !errorMessage && !isLoading && (
-            <p className="search-message">
-              Für „{submittedQuery}“ wurden keine Drinks gefunden.
-            </p>
-          )}
-
-          {cocktails?.length > 0 && (
-            <>
-              <div className="search-results__heading">
-                <p className="eyebrow">Für deinen Moment</p>
-                <h2>Suchergebnisse für „{submittedQuery}“</h2>
-              </div>
-              <div className="cocktail-grid">
-                {cocktails.map((cocktail) => (
-                  <DrinkCard
-                    key={cocktail.id}
-                    drink={cocktail}
-                    isFavorite={favorites.some(
-                      (favorite) => favorite.id === cocktail.id,
-                    )}
-                    onToggleFavorite={handleToggleFavorite}
-                    onOpenRecipe={handleOpenRecipe}
-                  />
-                ))}
-              </div>
-            </>
-          )}
-        </section>
+        <div className="magic-stage">
+          <SiteHeader
+            onFavoritesClick={handleFavoritesClick}
+            onSearchClick={handleOpenSearch}
+          />
+          <HeroSection />
+        </div>
+        {isSearchOpen && !isRecipeOpen && (
+          <SearchDialog
+            query={query}
+            onQueryChange={setQuery}
+            onSearch={handleSearch}
+            onClose={handleCloseSearch}
+          >
+            {searchResults}
+          </SearchDialog>
+        )}
+        {!isSearchOpen && searchResults}
 
         <OccasionSection
           occasions={occasions}

@@ -14,6 +14,205 @@ import {
 } from './api/cocktailDb.js'
 import { occasions } from './occasions.js'
 
+function getSearchTrigger() {
+  return screen.getByRole('button', { name: /suche öffnen/i })
+}
+
+async function openSearch(user) {
+  await user.click(getSearchTrigger())
+  return screen.getByRole('dialog', { name: /suche|getränk suchen/i })
+}
+
+describe('magical homepage – approved Red phase', () => {
+  it('[MAG01] renders the title, subtitle and all four magical cards', () => {
+    setupHomepage()
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 1, name: 'MIX & CHILL' })).toBeVisible()
+    expect(screen.getByText('Der magische Cocktail-Guide')).toBeVisible()
+    for (const name of ['Verzaubere mich!', 'Die Kammer der Zutaten', 'Magische Anlässe', 'Magie ohne Promille']) {
+      expect(screen.getByRole('heading', { name })).toBeVisible()
+    }
+  })
+
+  it.each([
+    ['MAG02', 'Verzaubere mich!'],
+    ['MAG03', 'Die Kammer der Zutaten'],
+  ])('[%s] marks %s as unavailable without interaction', (id, name) => {
+    setupHomepage()
+    render(<App />)
+    const heading = screen.getByRole('heading', { name })
+    const card = heading.closest('article, section, li')
+    expect(card).not.toBeNull()
+    expect(within(card).getByText('Bald verfügbar')).toBeVisible()
+    expect(heading.closest('a, button, [role="button"], [role="link"], [tabindex]')).toBeNull()
+    expect(card.querySelector('a, button, input, [role="button"], [role="link"], [tabindex]')).toBeNull()
+  })
+
+  it.each([
+    ['MAG04', 'Magische Anlässe', '#occasions'],
+    ['MAG05', 'Magie ohne Promille', '#non-alcoholic'],
+  ])('[%s] navigates from %s to its existing section', async (id, name, target) => {
+    setupHomepage()
+    const user = userEvent.setup()
+    render(<App />)
+    const link = screen.getByRole('link', { name: new RegExp(name) })
+    expect(link).toHaveAttribute('href', target)
+    expect(document.querySelector(target)).toBeInTheDocument()
+    await user.click(link)
+    expect(window.location.hash).toBe(target)
+  })
+
+  it('[MAG06] renders Über das Projekt without an interactive target', () => {
+    setupHomepage()
+    render(<App />)
+    const label = screen.getByText('Über das Projekt')
+    expect(label).toBeVisible()
+    expect(label.closest('a, button, [role="button"], [role="link"], [tabindex]')).toBeNull()
+  })
+
+  it('[MAG07] opens a named modal with a visible associated label and initial input focus', async () => {
+    setupHomepage()
+    const user = userEvent.setup()
+    render(<App />)
+    const dialog = await openSearch(user)
+    expect(dialog).toHaveAttribute('aria-modal', 'true')
+    const input = within(dialog).getByRole('searchbox', { name: /getränk suchen/i })
+    expect(within(dialog).getByText('Getränk suchen', { selector: 'label' })).toHaveAttribute('for', input.id)
+    expect(within(dialog).getByText('Getränk suchen', { selector: 'label' })).toBeVisible()
+    expect(input).toHaveFocus()
+  })
+
+  it('[MAG08] closes by button and Escape and restores trigger focus each time', async () => {
+    setupHomepage()
+    const user = userEvent.setup()
+    render(<App />)
+    const trigger = getSearchTrigger()
+    const dialog = await openSearch(user)
+    await user.click(within(dialog).getByRole('button', { name: /schließen/i }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+    await openSearch(user)
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+  })
+
+  it('[MAG09] searches by name through the dialog with a controlled API response', async () => {
+    const drink = createDrink('12402', 'Tom Collins')
+    const { apiRequests } = setupHomepage({ searchResults: { 'Tom Collins': [drink] } })
+    const user = userEvent.setup()
+    render(<App />)
+    const dialog = await openSearch(user)
+    await user.type(within(dialog).getByRole('searchbox', { name: /getränk suchen/i }), 'Tom Collins{Enter}')
+    expect(await screen.findByRole('heading', { name: 'Tom Collins', exact: true })).toBeVisible()
+    const searches = apiRequests.filter(({ url }) => url.pathname.endsWith('/search.php'))
+    expect(searches).toHaveLength(1)
+    expect(searches[0].url.searchParams.get('s')).toBe('Tom Collins')
+  })
+
+  it('[MAG10] opens the existing favorites dialog from the header icon', async () => {
+    setupHomepage()
+    const user = userEvent.setup()
+    render(<App />)
+    const header = screen.getByRole('banner')
+    const icon = within(header).getByRole('button', { name: /favoriten öffnen/i })
+    await user.click(icon)
+    expect(screen.getByRole('dialog', { name: /favoriten/i })).toBeVisible()
+  })
+
+  it('[MAG11] reaches available controls by Tab, skips unavailable content and opens search by Enter', async () => {
+    setupHomepage()
+    const user = userEvent.setup()
+    render(<App />)
+    const trigger = getSearchTrigger()
+    const visited = new Set()
+    for (let step = 0; step < 30 && document.activeElement !== trigger; step += 1) {
+      await user.tab()
+      visited.add(document.activeElement)
+      expect(document.activeElement).not.toHaveTextContent(/Verzaubere mich|Die Kammer der Zutaten|Über das Projekt/)
+    }
+    expect(trigger).toHaveFocus()
+    expect(visited.has(trigger)).toBe(true)
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('dialog', { name: /suche|getränk suchen/i })).toContainElement(document.activeElement)
+  })
+
+  it('[MAG12] wraps focus in both directions inside the search dialog', async () => {
+    setupHomepage()
+    const user = userEvent.setup()
+    render(<App />)
+    const dialog = await openSearch(user)
+    const controls = [...dialog.querySelectorAll('button:not(:disabled), input:not(:disabled), a[href], [tabindex="0"]')]
+    expect(controls.length).toBeGreaterThanOrEqual(3)
+    const first = controls[0]
+    const last = controls[controls.length - 1]
+    last.focus()
+    await user.tab()
+    expect(first).toHaveFocus()
+    first.focus()
+    await user.tab({ shift: true })
+    expect(last).toHaveFocus()
+  })
+
+  it('[MAG13] locks scrolling and restores the previous value on close and unmount', async () => {
+    setupHomepage()
+    const user = userEvent.setup()
+    const previous = document.body.style.overflow
+    const { unmount } = render(<App />)
+    try {
+      document.body.style.overflow = 'scroll'
+      await openSearch(user)
+      expect(document.body.style.overflow).toBe('hidden')
+      await user.keyboard('{Escape}')
+      expect(document.body.style.overflow).toBe('scroll')
+      await openSearch(user)
+      expect(document.body.style.overflow).toBe('hidden')
+      unmount()
+      expect(document.body.style.overflow).toBe('scroll')
+    } finally {
+      unmount()
+      document.body.style.overflow = previous
+    }
+  })
+
+  it('[MAG14] aborts on close and ignores a late response after reopening and searching again', async () => {
+    const { fetchMock, requests } = createControlledFetch()
+    const user = userEvent.setup()
+    render(<App />)
+    await openSearch(user)
+    await submitSearch(user, 'Tom Collins')
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+    await user.keyboard('{Escape}')
+    expect(requests[0].signal.aborted).toBe(true)
+    const dialog = await openSearch(user)
+    await user.clear(within(dialog).getByRole('searchbox', { name: /getränk suchen/i }))
+    await submitSearch(user, 'Mojito')
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    await resolveRequest(requests[0], [createDrink('12402', 'Tom Collins')])
+    expect(screen.queryByRole('heading', { name: 'Tom Collins', exact: true })).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Mojito')
+    await resolveRequest(requests[1], [createDrink('11000', 'Mojito')])
+    expect(await screen.findByRole('heading', { level: 2, name: /Suchergebnisse für.*Mojito/i })).toBeVisible()
+  })
+
+  it('[MAG15] keeps search and favorites dialogs mutually exclusive across both opening orders', async () => {
+    setupHomepage()
+    const user = userEvent.setup()
+    render(<App />)
+    await openSearch(user)
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
+    expect(screen.queryByRole('dialog', { name: /favoriten/i })).not.toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await user.click(within(screen.getByRole('banner')).getByRole('button', { name: /favoriten öffnen/i }))
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
+    expect(screen.queryByRole('dialog', { name: /suche|getränk suchen/i })).not.toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await openSearch(user)
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
+    expect(screen.queryByRole('dialog', { name: /favoriten/i })).not.toBeInTheDocument()
+  })
+})
+
 describe('cocktail name search', () => {
   it('searches by name and displays the matching cocktail and image', async () => {
     const cocktail = {
@@ -32,6 +231,7 @@ describe('cocktail name search', () => {
     const user = userEvent.setup()
     const { container } = render(<App />)
 
+    await openSearch(user)
     await user.type(
       screen.getByRole('searchbox', { name: /getränk suchen/i }),
       'Tom Collins',
@@ -470,6 +670,9 @@ async function selectOccasion(user, name) {
 }
 
 async function submitSearch(user, name) {
+  if (!screen.queryByRole('dialog', { name: /suche|getränk suchen/i })) {
+    await openSearch(user)
+  }
   await user.type(
     screen.getByRole('searchbox', { name: /getränk suchen/i }),
     name,
@@ -513,8 +716,8 @@ describe('cocktail search regressions', () => {
       ).toBeInTheDocument()
     }
 
+    await openSearch(user)
     expectNamedResultsRegion()
-
     const searchbox = screen.getByRole('searchbox', {
       name: /getränk suchen/i,
     })
@@ -560,6 +763,7 @@ describe('cocktail search regressions', () => {
 
     render(<App />)
 
+    await openSearch(user)
     const searchbox = screen.getByRole('searchbox', {
       name: /getränk suchen/i,
     })
@@ -622,6 +826,7 @@ describe('cocktail search regressions', () => {
 
     render(<App />)
 
+    await openSearch(user)
     const searchbox = screen.getByRole('searchbox', {
       name: /getränk suchen/i,
     })
@@ -673,10 +878,11 @@ describe('approved homepage interactions', () => {
     ).toBeInTheDocument()
   })
 
-  it('[H02] shows a visible search label above its associated search field', () => {
+  it('[H02] shows a visible search label above its associated search field', async () => {
     setupHomepage()
     render(<App />)
 
+    await openSearch(userEvent.setup())
     const input = screen.getByRole('searchbox', {
       name: /getränk suchen/i,
     })
@@ -690,14 +896,14 @@ describe('approved homepage interactions', () => {
     ).toBeTruthy()
   })
 
-  it('[N01] makes Entdecken navigate to the cocktail inspiration section', async () => {
+  it('[N01] makes Rezepte navigate to the cocktail inspiration section', async () => {
     setupHomepage()
     const user = userEvent.setup()
     render(<App />)
 
     const link = within(
       screen.getByRole('navigation', { name: 'Hauptnavigation' }),
-    ).getByRole('link', { name: 'Entdecken' })
+    ).getByRole('link', { name: 'Rezepte' })
     const target = document.getElementById('inspiration')
 
     expect(target).not.toBeNull()
@@ -712,9 +918,7 @@ describe('approved homepage interactions', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    const link = within(
-      screen.getByRole('navigation', { name: 'Hauptnavigation' }),
-    ).getByRole('link', { name: 'Anlässe' })
+    const link = screen.getByRole('link', { name: 'Magische Anlässe' })
     const target = document.getElementById('occasions')
 
     expect(target).not.toBeNull()
@@ -812,7 +1016,7 @@ describe('approved homepage interactions', () => {
     await user.click(
       within(
         screen.getByRole('navigation', { name: 'Hauptnavigation' }),
-      ).getByRole('link', { name: 'Favoriten' }),
+      ).getByRole('button', { name: 'Favoriten', exact: true }),
     )
 
     const favoritesView = await screen.findByRole('dialog', {
@@ -1871,7 +2075,7 @@ describe('recipe modal', () => {
     await screen.findByRole('heading', { level: 3, name: 'Margarita' })
     const favoritesTrigger = within(
       screen.getByRole('navigation', { name: 'Hauptnavigation' }),
-    ).getByRole('link', { name: 'Favoriten' })
+    ).getByRole('button', { name: 'Favoriten', exact: true })
     await user.click(
       getDrinkCard('Margarita').getByRole('button', { name: /favorit/i }),
     )

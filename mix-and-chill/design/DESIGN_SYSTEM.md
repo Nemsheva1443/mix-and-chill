@@ -1,14 +1,297 @@
-# MIX & CHILL — Designsystem
+# MIX & CHILL — Design System 2.0
 
 ## Status und Geltungsbereich
 
-Diese Spezifikation beschreibt die freigegebene visuelle Richtung **Dark Luxury Editorial** für MIX & CHILL. Sie gilt als Referenz für die spätere Gestaltung und Implementierung, ist aber keine Implementierungsfreigabe.
+Dieses Dokument beschreibt die neue Designrichtung **Magical Luxury Cocktail Bar — Dark Academia**. Die neue Homepage-Referenz ist verbindlich; dieses Dokument allein ist keine Implementierungsfreigabe.
 
-- Die Projektvorgaben in `AGENTS.md` bleiben maßgeblich.
-- Die Startseite und die Komponenten werden auf Deutsch gestaltet.
-- Getränkedaten und Getränkefotografien kommen in der späteren Implementierung aus der TheCocktailDB API.
-- Die Anwendung bleibt frontend-only; dieses Dokument setzt weder Hosting noch Backend, neue UI-Bibliotheken oder neue Funktionen voraus.
-- MVP-Funktionen und spätere Funktionen sind in der Navigation klar zu unterscheiden. Noch nicht verfügbare Funktionen dürfen nicht als aktive Aktionen erscheinen.
+- `AGENTS.md` und die bestehende Frontend-only-Architektur bleiben maßgeblich.
+- Die neue Referenz ersetzt die frühere Homepage-Referenz als aktive visuelle Grundlage. Die alte Datei bleibt erhalten und ist als abgelöst zu betrachten.
+- Die Oberfläche und Texte bleiben deutsch.
+- Die vollständige Referenzgrafik ist nur Vergleichsmaßstab, keine UI und kein Hintergrund. Nur das separate freigegebene Hintergrundbild wird als Bildmotiv verwendet.
+- Texte, Navigation, Karten, Icons und Interaktionen werden als echte HTML-, React-, CSS- und SVG-Elemente umgesetzt.
+- Bestehende Funktionen, Geschäftsregeln, API-Integration und Tests bleiben erhalten. Nicht implementierte Funktionen dürfen keine Interaktion vortäuschen.
+
+**Vorschläge zur Freigabe:** Die Referenz belegt die Desktop-Komposition, aber nicht exakte CSS-Maße, Schriftzuordnung, Interaktionsziele, Breakpoints oder Tablet-/Mobil-Layouts. Die entsprechenden Werte und Zuordnungen in diesem Dokument sind Vorschläge beziehungsweise Startwerte, keine aus dem Bild verifizierten Anforderungen. Auch die Gestaltung der nicht dargestellten Bereiche unterhalb des Hero ist nur ein Vorschlag. Barrierefreiheit, bestehendes Verhalten und die ausdrücklich freigegebene Referenz bleiben davon unberührt.
+
+## 1. Referenzen und Gestaltungsrichtung
+
+- Homepage-Referenz: [`references/magical-homepage-reference.png`](./references/magical-homepage-reference.png), 1672 × 941 px.
+- Hintergrundbild: [`../public/images/magic/magic-background.png`](../public/images/magic/magic-background.png), 1672 × 941 px.
+- Direkter Referenzvergleich: 1672 × 941 CSS-Pixel bei 100 % Browser-Zoom.
+
+Die Referenz zeigt eine dunkle, kerzenbeleuchtete Cocktailbar mit zentraler Professor-Figur und grünem Drink. Kopfbereich, zentraler Titel und vier goldgerahmte Tafeln liegen als UI darüber. Die Gestaltung folgt der Referenz; es gibt keine freie Neuinterpretation.
+
+Das Hintergrundbild darf nicht ersetzt, verzerrt, eingefärbt, zusätzlich abgedunkelt oder mit einem weiteren Verlauf/Overlay versehen werden. Professor-Figur, Gesicht und Drink müssen sichtbar bleiben und dürfen nicht von Karten oder Text überdeckt werden. Auf kleineren Viewports darf der Bildausschnitt angepasst werden, ohne den zentralen Fokus zu verlieren. Das Bild ist dekorativ und enthält keine funktionalen UI-Elemente.
+
+## 2. Design Tokens
+
+Farbwerte stammen teilweise aus Punktproben der Referenz. Größen sind konkrete CSS-Startwerte, keine behaupteten exakten Bildmessungen. Die Referenz enthält fotografische Beleuchtung und variable Goldtöne; Tokens gelten für UI-Flächen, nicht als Filter auf das Hintergrundbild.
+
+```css
+:root {
+  --color-page: #020704;
+  --color-card: #04120B;
+  --color-emerald: #0B2B1D;
+  --color-gold-text: #EBCA93;
+  --color-gold-light: #E9C185;
+  --color-gold-border: #936232;
+  --color-text: #F4E8D0;
+
+  --font-display: "Newsreader", Georgia, serif;
+  --font-body: "DM Sans", sans-serif;
+
+  --header-height: 64px;
+  --header-padding: 40px;
+  --logo-size: 28px;
+  --nav-font-size: 20px;
+  --nav-gap: 36px;
+  --header-icon-size: 24px;
+  --header-icon-gap: 24px;
+
+  --hero-title-size: 80px;
+  --hero-title-weight: 600;
+  --hero-title-spacing: 3px;
+  --hero-subtitle-size: 30px;
+  --hero-ornament-size: 48px;
+
+  --magic-card-width: 470px;
+  --magic-card-height: 200px;
+  --magic-card-padding: 28px;
+  --magic-card-gap: 20px;
+  --magic-card-radius: 6px;
+
+  --card-title-size: 32px;
+  --card-text-size: 20px;
+  --card-icon-size: 80px;
+  --card-arrow-size: 28px;
+  --card-icon-text-gap: 24px;
+  --card-title-text-gap: 8px;
+  --card-text-arrow-gap: 12px;
+
+  --border-outer: 2px;
+  --border-inner: 1px;
+  --border-inset: 6px;
+  --corner-ornament-size: 28px;
+
+  --transition-duration: 250ms;
+  --transition-easing: ease;
+  --focus-outline-width: 2px;
+  --focus-outline-offset: 4px;
+
+  --mobile-padding: 16px;
+  --mobile-card-title: 26px;
+  --mobile-card-text: 18px;
+  --mobile-card-icon: 56px;
+  --mobile-card-min-height: 160px;
+}
+```
+
+### 2.1 Farbe und Kontrast
+
+- `--color-page` ist die Grundfläche außerhalb des Fotohintergrunds; `--color-card` bildet die dunklen Kartentafeln.
+- `--color-gold-text`, `--color-gold-light` und `--color-gold-border` übernehmen die warmen Goldtöne der Referenz.
+- Status wird immer durch Text oder ein beschriftetes Symbol vermittelt, nicht nur durch Farbe.
+- Kontrast ist später auf tatsächlichen Bild- und UI-Flächen zu prüfen. Falls Text auf dem Hintergrund nicht ausreichend kontrastiert, nicht eigenständig einen Overlay hinzufügen: Abweichung dokumentieren und vor einer Änderung nachfragen.
+- Die Tokens belegen keine vollständige WCAG-Konformität.
+
+### 2.2 Typografie
+
+- **Newsreader:** Wortmarke, Hero-Titel, Navigation, Kartenüberschriften und dekorative Beschreibungen.
+- **DM Sans:** Formulare, Controls, längere Rezepttexte und technische Statusmeldungen.
+- Die lokal vorhandenen Schriften und Lizenzdateien wiederverwenden; keine neue Font-Abhängigkeit hinzufügen.
+- Die konkrete Schriftfamilie ist aus dem Rasterbild nicht sicher ablesbar. Newsreader und DM Sans sind die festgelegte Projektwahl.
+- Lange Texte und Getränkenamen umbrechen; nichts wird abgeschnitten.
+
+### 2.3 Rahmen, Fokus und Bewegung
+
+- Karten-Grundradius: `6 px`; äußere Linie `2 px`, innere Linie `1 px`, Abstand `6 px`.
+- Eckenornamente: etwa `28 × 28 px`, Umsetzung mit CSS oder SVG.
+- Hover: dezenter Schimmer `0 0 24px rgba(233, 193, 133, 0.18)` sowie gezielte Änderung von `box-shadow` und `border-color`; kein Layoutsprung und keine starke Skalierung.
+- Tastaturfokus: `2 px solid #E9C185`, Offset `4 px`, auf Karten und Goldflächen klar sichtbar.
+- Keine automatischen Partikel-, Rauch- oder Kerzenanimationen. Nicht notwendige Bewegung bei `prefers-reduced-motion` reduzieren oder entfernen. Kein `transition: all`.
+
+## 3. Hero und Titel
+
+Das Hintergrundbild bildet die visuelle Bühne des Hero-Bereichs:
+
+```css
+background-image: url("/images/magic/magic-background.png");
+background-size: cover;
+background-position: center center;
+background-repeat: no-repeat;
+min-height: 100svh;
+```
+
+- Der Header gehört zur Hero-Komposition.
+- Am Referenzviewport muss das vollständige Bild sichtbar sein.
+- Bildmotiv nicht überdecken; Gesicht und grüner Drink bleiben frei.
+- Haupttitel **MIX & CHILL**: Newsreader, `80 px`, Gewicht `600`, Zeilenhöhe `1.05`, Laufweite `3 px`, Goldtext, zentriert; ungefähre Startposition `y = 85 px`.
+- Untertitel **Der magische Cocktail-Guide**: Newsreader, `30 px`, Gewicht `400`, Zeilenhöhe `1.2`, Goldtext; Abstand zum Titel `8 px`.
+- Ein dekoratives magisches SVG-Ornament ist etwa `48 × 48 px` groß und in `#E9C185` gehalten.
+
+**Abweichung im bereitgestellten Entwurf:** Die Referenz zeigt das Ornament zwischen Haupttitel und Untertitel. Der eingefügte Entwurf beschreibt es unterhalb des Untertitels. Die Referenz hat gemäß `AGENTS.md` Vorrang; die genaue Reihenfolge bleibt als Konflikt dokumentiert und darf nicht eigenständig entgegen der Referenz umgesetzt werden.
+
+## 4. Header und Navigation
+
+| Eigenschaft | Desktop-Startwert |
+|---|---:|
+| Höhe | 64 px |
+| Horizontaler Innenabstand | 40 px |
+| Wortmarke | Newsreader, 28 px, Gewicht 600 |
+| Navigation | Newsreader, 20 px, Gewicht 400 |
+| Navigationsabstand | 36 px |
+| Such-/Favoriten-Icon | 24 × 24 px |
+| Icon-Abstand | 24 px |
+| Interaktive Zielfläche | mindestens 44 × 44 px |
+
+- Transparenter Header mit einer dezenten Antikgold-Trennlinie.
+- Referenzlabels: **Home**, **Rezepte**, **Favoriten**, **Über das Projekt**.
+- **Home** führt zum Seitenanfang; **Rezepte** zur bestehenden Cocktail-Inspiration; **Favoriten** öffnet den bestehenden Favoriten-Dialog.
+- Das Such-Icon öffnet die bestehende Namenssuche; Such- und API-Logik bleiben unverändert.
+- **Über das Projekt** erst aktiv verlinken, wenn ein echtes Ziel vorhanden ist. Keine leeren oder irreführenden Links.
+- Mobile Navigation bleibt zugänglich, tastaturbedienbar und mit sichtbarem Fokus.
+
+## 5. Desktop-Komposition der vier Karten
+
+Zielwerte bei 1672 × 941 CSS-Pixeln:
+
+| Eigenschaft | Startwert |
+|---|---:|
+| Seitenabstände | ungefähr 40 px |
+| Erste Kartenreihe | `y ≈ 210 px` |
+| Zweite Kartenreihe | `y ≈ 430 px` |
+| Kartenbreite | maximal 470 px |
+| Kartenhöhe | mindestens ungefähr 200 px |
+| Vertikaler Kartenabstand | ungefähr 20 px |
+| Karteninnenabstand | ungefähr 28 px |
+
+| Position | Karte |
+|---|---|
+| Links oben | Verzaubere mich! |
+| Links unten | Die Kammer der Zutaten |
+| Rechts oben | Magische Anlässe |
+| Rechts unten | Magie ohne Promille |
+
+Die Professor-Figur bleibt zwischen den Kartenspalten sichtbar. Grid oder Flexbox verwenden, keine starre absolute Positionierung der interaktiven Karten. Die Maßangaben sind CSS-Startwerte und keine exakten Referenzmessungen; bei Abweichungen ist der Screenshot maßgeblich.
+
+**Abweichung im bereitgestellten Entwurf:** Die seitlichen Kartenabstände von ungefähr `40 px` sind nicht als Messwerte aus dem Screenshot belegt; die Referenz wirkt seitlich asymmetrisch. Der Wert bleibt ein Startwert und muss beim nativen Referenzvergleich kalibriert werden.
+
+## 6. Karten, Rahmen und Inhalte
+
+```css
+box-sizing: border-box;
+width: 100%;
+max-width: 470px;
+min-height: 200px;
+padding: 28px;
+background-color: #04120B;
+border: 2px solid #936232;
+border-radius: 6px;
+```
+
+- Doppelte Goldrahmen mit innerer Linie und ornamentalen Ecken gemäß Referenz.
+- Keine gewöhnlichen Dashboard-Karten, Emojis oder externen Icon-Abhängigkeiten.
+- Icon links (`80 × 80 px`), Text rechts, Text linksbündig; Icon/Text-Abstand `24 px`.
+- Titel: Newsreader, `32 px`, Gewicht `500`, Zeilenhöhe `1.15`, Goldtext.
+- Beschreibung: Newsreader, `20 px`, Gewicht `400`, Zeilenhöhe `1.4`, `--color-text`.
+- Titel/Beschreibung-Abstand `8 px`; Pfeil `28 px`, Goldlicht.
+- SVG-Illustrationen für Zauberstab/Sterne, Trankflasche, Kerzen und Blatt; dekorative SVGs für Screenreader ausblenden.
+
+| Karte | Beschreibung |
+|---|---|
+| **Verzaubere mich!** | Finde den perfekten Drink für deine Stimmung. |
+| **Die Kammer der Zutaten** | Welche Zutaten hast du gerade zur Hand? |
+| **Magische Anlässe** | Der passende Cocktail für jeden Moment. |
+| **Magie ohne Promille** | Alkoholfreie Drinks – aber ebenso zauberhaft. |
+
+**Abweichung im bereitgestellten Entwurf:** Die Referenz setzt den Pfeil am rechten Kartenrand. Der eingefügte Entwurf platziert ihn unter der Beschreibung. Bis zu einer ausdrücklichen Klärung gilt die Referenzdarstellung.
+
+## 7. Interaktionen und Funktionsgrenzen
+
+### Bereits implementiert — unverändert erhalten
+
+- Cocktail-Namenssuche und TheCocktailDB-Integration.
+- Rezeptdetails anhand der Cocktail-ID im vorhandenen Recipe Modal.
+- Favoriten mit LocalStorage.
+- Zehn lokale Anlasskategorien, verifizierte Cocktail-Zuordnungen und ausgewählte Ergebnisse.
+- Alkoholfreie Auswahl.
+- Loading-, Error- und Empty-States.
+- AbortController, Request-Identität und Race-Condition-Schutz.
+- Für Kindergeburtstage ausschließlich tatsächlicher API-Status `Non alcoholic`; unbekannte Werte werden ausgeschlossen.
+
+**Magische Anlässe** wird mit der bestehenden Anlassauswahl verbunden. **Magie ohne Promille** wird mit der bestehenden alkoholfreien Auswahl verbunden. Keine Änderung der Geschäftslogik allein aus Designgründen.
+
+### Spätere Funktionen — noch nicht implementiert
+
+- **Verzaubere mich!**: persönlicher Bartender mit Empfehlungen anhand Stimmung und weiterer Kriterien.
+- **Die Kammer der Zutaten**: Cocktails anhand vorhandener Zutaten finden.
+
+Diese Funktionen benötigen jeweils eine eigene Spezifikation, einen freigegebenen Testplan und einen TDD-Workflow. Bis zur Implementierung dürfen sie keine Suche oder Empfehlung vortäuschen; ein verfügbarer/nicht verfügbarer Zustand muss zugänglich und eindeutig sein. Keine dieser Funktionen wird in der Designphase implementiert.
+
+## 8. Responsive Verhalten
+
+Die Referenz zeigt nur Desktop. Die folgenden Tablet- und Smartphone-Layouts samt Breakpoints sind **Vorschläge zur Freigabe**; sie müssen vor der Umsetzung bestätigt und später in echten Browseransichten geprüft werden.
+
+### Desktop ab 1200 px
+
+- Zwei seitliche Kartenspalten und zentrale Professor-Figur.
+- Karten flexibel bis maximal 470 px.
+- Bei Platzmangel frühzeitig zum Tablet-Layout wechseln.
+- Keine Karte über Gesicht oder Drink.
+
+### Tablet von 768 bis 1199 px
+
+- Zentrale Bildkomposition und Titel oben.
+- Vier Karten darunter im 2×2-Grid.
+- Kartenhöhe flexibel; Navigation darf in ein zugängliches Menü wechseln.
+- Kein horizontales Scrollen.
+
+### Smartphone unter 768 px
+
+- Professor-Figur und Titel oben, vier Karten darunter untereinander.
+- Seitenabstand `16 px`; Kartenbreite `100 %`, Mindesthöhe `160 px`, Innenabstand `20 px`, Kartenabstand `16 px`.
+- Haupttitel `clamp(36px, 8vw, 56px)`, Untertitel `clamp(18px, 4vw, 24px)`.
+- Kartentitel `26 px`, Text `18 px`, Icon `56 × 56 px`.
+- Zugängliches mobiles Menü, vollständige Texte, keine horizontale Scrollbar und keine Überdeckung wichtiger Bildinhalte.
+
+## 9. Nachfolgende Bereiche und Dokumentationsgrenze
+
+Die bestehenden Inhaltsbereiche bleiben unterhalb des Hero-Bereichs erhalten. Vorschlag für deren gestalterische Basis: Seitenfläche `#020704`, Karten `#04120B`, Überschriften `#EBCA93`, Text `#F4E8D0` und Rahmen `#936232`; Newsreader für dekorative Überschriften, DM Sans für Formulare, Controls und längere Rezepttexte.
+
+Die neue Referenz zeigt diese Bereiche nicht. Ihre konkrete Gestaltung oder größere Layoutänderungen sind nicht daraus ableitbar und benötigen eine gesonderte Freigabe. Bestehende Such-, Anlass-, Inspirations-, alkoholfreie, Rezept- und Favoritenbereiche bleiben funktional erhalten.
+
+## 10. Accessibility und Motion
+
+- Semantische Links und Buttons; keine klickbaren `div`-/`span`-Elemente und keine verschachtelten Interaktionen.
+- Icon-only-Controls mit zugänglichem Namen; dekorative SVGs und Hintergrundbild nicht doppelt ankündigen.
+- Sichtbarer Tastaturfokus, mindestens `44 × 44 px` große Interaktionsziele und Statusinformationen, die nicht nur über Farbe vermittelt werden.
+- Dynamische Meldungen bleiben assistiv wahrnehmbar; Überschriftenhierarchie und Skip-Link erhalten.
+- `prefers-reduced-motion` respektieren; keine automatischen Partikel-, Rauch- oder Kerzenanimationen.
+- Kontrast, Tastaturbedienung, Touch und Screenreader-Verhalten später tatsächlich prüfen; keine vollständige WCAG-Konformität ohne entsprechende Nachweise behaupten.
+
+## 11. Visual QA und Qualitätsanforderungen
+
+Nach einer Implementierungsfreigabe getrennt prüfen:
+
+- 1672 × 941 CSS px bei 100 % Zoom und direkter Vergleich mit der Referenz.
+- 320, 390, 768, 1024, 1440 und 1920 CSS px sowie kritische Zwischenbreiten.
+- Tatsächlichen Browser-Zoom bei 200 %, nicht CSS-Zoom oder `transform: scale()`.
+- Sichtbarkeit und Ausschnitt des Hintergrundbildes, Titel, Header, Kartenpositionen/-maße, Rahmen, Ornamente, Typografie, Farben und Abstände.
+- Kontrast, Fokus, Tastatur, Touch, Reduced Motion, API-Zustände und fehlende Bilder.
+- Überlappungen, horizontales Scrollen, abgeschnittene Inhalte und Reflow.
+
+Browser-Screenshots und Messungen müssen die Referenz- und Istwerte in CSS-Pixeln gegenüberstellen. Tests, Lint und Build belegen keine visuelle Übereinstimmung. Ungeprüfte Aspekte ausdrücklich als offen dokumentieren. Maßgeblich sind `AGENTS.md` sowie `visual-qa`, `css-design-system-review`, `web-design-guidelines` und `verification-before-completion`.
+
+## 12. Freigabegrenze
+
+- Dieses Dokument aktualisiert die Designgrundlage; es implementiert weder UI noch Geschäftslogik.
+- Die visuelle Referenz ist freigegeben. Die Implementierung, neue Funktionen und deren Tests benötigen dennoch separate Freigaben.
+- Keine Änderungen an API, Anlasszuordnungen, Alkoholstatusregeln, bestehenden Tests oder Skills aus diesem Dokument ableiten.
+- Keine neuen Abhängigkeiten oder Backend-Infrastruktur.
+- Bei Konflikten zwischen Referenz, technischer Zugänglichkeit oder Funktion nicht eigenständig entscheiden; Konflikt dokumentieren und vor der Umsetzung nachfragen.
+
+<details>
+<summary>Archiv — Design System 1.0 (abgelöst, nicht maßgeblich für die neue Homepage)</summary>
 
 ## 1. Referenzprüfung und Abweichungen
 
@@ -339,4 +622,6 @@ Die spätere Visual QA soll dieselben Routen und Zustände bei 320, 390, 768, 10
 
 Die Spezifikation ist konsistent mit der **freigegebenen Dark Luxury Editorial-Richtung** und der tatsächlich geöffneten Desktopreferenz. Kontrastkandidaten, semantische Rollen und Desktop-Komposition sind geprüft. Responsive Verhalten, echte API-Bildmotive und Interaktionszustände bleiben bis zur Implementierung ausdrücklich ungeprüft.
 
-Diese Datei ist eine Designreferenz, keine Freigabe zur Implementierung. Phase 4 — TDD- und Werkzeugfreigabe — beginnt erst nach separater Freigabe.
+Diese Fassung wurde durch Design System 2.0 abgelöst und bleibt ausschließlich zur historischen Nachvollziehbarkeit erhalten.
+
+</details>
