@@ -53,7 +53,7 @@ function normalizeCocktail(drink) {
     name: drink.strDrink.trim(),
     imageUrl,
   }
-  const alcoholicStatus = normalizeOptionalString(drink.strAlcoholic)
+  const alcoholicStatus = drink.strAlcoholic
   const category = normalizeOptionalString(drink.strCategory)
   const glass = normalizeOptionalString(drink.strGlass)
   const instructions =
@@ -61,7 +61,7 @@ function normalizeCocktail(drink) {
     normalizeOptionalString(drink.strInstructions)
   const ingredients = []
 
-  if (alcoholicStatus) {
+  if (typeof alcoholicStatus === 'string') {
     cocktail.alcoholicStatus = alcoholicStatus
   }
 

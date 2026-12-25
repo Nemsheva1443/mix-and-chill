@@ -1,32 +1,24 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  getCocktailsByCategory,
   getCocktailDetailsById,
-  getNonAlcoholicCocktails,
   searchCocktailsByName,
 } from './api/cocktailDb.js'
 import {
+  AlchemyOrnament,
   CollectionFeedback,
   DrinkCard,
   FavoritesDialog,
   HeroSection,
   SearchDialog,
-  NonAlcoholicPromotion,
-  NonAlcoholicSelection,
   OccasionSection,
   RecipeDialog,
-  SiteFooter,
   SiteHeader,
 } from './HomeSections.jsx'
+import { classifyAlcoholStatus } from './alcoholStatus.js'
 import { occasions } from './occasions.js'
+import { nonAlcoholicThemes } from './nonAlcoholicThemes.js'
 import './App.css'
-
-const FEATURED_DRINK_NAMES = [
-  'Aperol Spritz',
-  'Cosmopolitan',
-  'Espresso Martini',
-  'French Martini',
-]
+import CocktailQuiz from './CocktailQuiz.jsx'
 
 const INITIAL_COLLECTION = {
   items: [],
@@ -35,6 +27,19 @@ const INITIAL_COLLECTION = {
 }
 
 const FAVORITES_STORAGE_KEY = 'mix-and-chill:favorites'
+
+const OCCASION_RESULT_TITLES = {
+  birthday: 'Elixiere für deinen Ehrentag',
+  'summer-party': 'Elixiere der Sommernacht',
+  halloween: 'Elixiere der dunklen Nacht',
+  christmas: 'Winterzauber im Glas',
+  'new-years-eve': 'Magie um Mitternacht',
+  'children-birthday': 'Zaubertränke für kleine Alchemisten',
+  'garden-party': 'Elixiere aus dem Zaubergarten',
+  'cocktail-evening': 'Elixiere der goldenen Stunde',
+  'romantic-evening': 'Elixiere der Leidenschaft',
+  brunch: 'Elixiere im Morgenlicht',
+}
 
 function isStoredDrink(drink) {
   return (
@@ -78,46 +83,46 @@ function loadStoredFavorites() {
   }
 }
 
-function loadCollection(loader, setCollection, signal, errorMessage) {
-  loader({ signal })
-    .then((items) => {
-      if (signal.aborted) {
-        return
-      }
-
-      setCollection({
-        items,
-        status: items.length > 0 ? 'success' : 'empty',
-        errorMessage: '',
-      })
-    })
-    .catch((error) => {
-      if (signal.aborted || error?.name === 'AbortError') {
-        return
-      }
-
-      setCollection({
-        items: [],
-        status: 'error',
-        errorMessage,
-      })
-    })
-}
-
-function selectFeaturedDrinks(drinks, heroDrink) {
-  const heroId = heroDrink?.id
-  const preferredDrinks = FEATURED_DRINK_NAMES.map((name) =>
-    drinks.find((drink) => drink.name === name),
-  ).filter((drink) => drink && drink.id !== heroId)
-  const selectedIds = new Set(preferredDrinks.map((drink) => drink.id))
-  const remainingDrinks = drinks.filter(
-    (drink) => drink.id !== heroId && !selectedIds.has(drink.id),
-  )
-
-  return [...preferredDrinks, ...remainingDrinks].slice(0, 4)
-}
-
 function App() {
+  const [view, setView] = useState('home')
+  const isCollectionView = view === 'occasions' || view === 'non-alcoholic'
+  const quizReturnFocus = useRef(false)
+  const collectionReturnTarget = useRef(null)
+  const collectionBack = useRef(null)
+  const homeTarget = useRef(null)
+  useEffect(() => {
+    if (isCollectionView) {
+      collectionBack.current?.closest('main')?.scrollIntoView?.({ block: 'start' })
+      collectionBack.current?.focus({ preventScroll: true })
+      return
+    }
+    if (view !== 'home') return
+    if (collectionReturnTarget.current) {
+      document.querySelector('.magic-card__link[href="' + collectionReturnTarget.current + '"]')?.focus()
+      collectionReturnTarget.current = null
+    }
+    if (quizReturnFocus.current) {
+      document.querySelector('.magic-quiz-trigger')?.focus()
+      quizReturnFocus.current = false
+    }
+    if (homeTarget.current) {
+      document.querySelector(homeTarget.current)?.scrollIntoView?.()
+      homeTarget.current = null
+    }
+  }, [isCollectionView, view])
+
+  function openCollection(event) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    collectionReturnTarget.current = event.currentTarget.hash
+    setView(event.currentTarget.hash.slice(1))
+  }
+
+  function navigateHome(event) {
+    collectionReturnTarget.current = null
+    homeTarget.current = event.currentTarget.getAttribute('href')
+    setView('home')
+  }
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const searchTrigger = useRef(null)
   const [query, setQuery] = useState('')
@@ -125,15 +130,11 @@ function App() {
   const [cocktails, setCocktails] = useState(null)
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
-  const [cocktailCollection, setCocktailCollection] =
-    useState(INITIAL_COLLECTION)
-  const [nonAlcoholicCollection, setNonAlcoholicCollection] =
-    useState(INITIAL_COLLECTION)
   const [selectedOccasionId, setSelectedOccasionId] = useState(null)
+  const [selectedTheme, setSelectedTheme] = useState(null)
+  const [themeCollection, setThemeCollection] = useState(INITIAL_COLLECTION)
   const [occasionCollection, setOccasionCollection] =
     useState(INITIAL_COLLECTION)
-  const [statusById, setStatusById] = useState({})
-  const [statusEnrichmentMessage, setStatusEnrichmentMessage] = useState('')
   const [favoriteState, setFavoriteState] = useState(loadStoredFavorites)
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false)
   const [recipeState, setRecipeState] = useState({
@@ -147,6 +148,7 @@ function App() {
   const detailErrors = useRef(new Map())
   const pendingDetails = useRef(new Map())
   const occasionRequest = useRef(null)
+  const themeRequest = useRef(null)
   const recipeRequest = useRef(null)
   const recipeFocusReturn = useRef(null)
   const favoritesTrigger = useRef(null)
@@ -155,6 +157,10 @@ function App() {
   const selectedOccasion = occasions.find(
     (occasion) => occasion.id === selectedOccasionId,
   )
+
+  const isThemeView = view === 'non-alcoholic'
+  const selectedDrinkGroup = isThemeView ? selectedTheme : selectedOccasion
+  const drinkGroupCollection = isThemeView ? themeCollection : occasionCollection
 
   function abortOccasionRequests() {
     occasionRequest.current?.requests.forEach((request) => {
@@ -229,109 +235,31 @@ function App() {
   }, [])
 
   useEffect(() => {
-    const controller = new AbortController()
     const detailRequests = pendingDetails.current
-
-    loadCollection(
-      (options) => getCocktailsByCategory('Cocktail', options),
-      setCocktailCollection,
-      controller.signal,
-      'Die Cocktail-Inspiration konnte nicht geladen werden. Bitte versuche es später erneut.',
-    )
-    loadCollection(
-      getNonAlcoholicCocktails,
-      setNonAlcoholicCollection,
-      controller.signal,
-      'Die alkoholfreie Auswahl konnte nicht geladen werden. Bitte versuche es später erneut.',
-    )
-
     return () => {
-      controller.abort()
       activeRequest.current?.abort()
       recipeRequest.current?.controller?.abort()
       abortOccasionRequests()
+      themeRequest.current = null
       for (const request of detailRequests.values()) {
         request.controller.abort()
       }
     }
   }, [])
 
-  const heroDrink = useMemo(
-    () =>
-      cocktailCollection.items.find((drink) => drink.name === 'Mojito') ??
-      cocktailCollection.items[0] ??
-      null,
-    [cocktailCollection.items],
-  )
-  const featuredDrinks = useMemo(
-    () => selectFeaturedDrinks(cocktailCollection.items, heroDrink),
-    [cocktailCollection.items, heroDrink],
-  )
-  const visibleFeaturedDrinks = featuredDrinks.map((drink) => ({
-    ...drink,
-    alcoholicStatus: drink.alcoholicStatus ?? statusById[drink.id],
-  }))
-  const nonAlcoholicDrinks = useMemo(
-    () => nonAlcoholicCollection.items.slice(0, 3),
-    [nonAlcoholicCollection.items],
-  )
-
-  useEffect(() => {
-    if (cocktailCollection.status !== 'success') {
-      return undefined
-    }
-
-    const drinksNeedingStatus = featuredDrinks.filter(
-      (drink) =>
-        !drink.alcoholicStatus && !detailsCache.current.has(drink.id),
-    )
-
-    if (drinksNeedingStatus.length === 0) {
-      return undefined
-    }
-
-    let isActive = true
-
-    Promise.all(
-      drinksNeedingStatus.map(async (drink) => {
-        try {
-          const request = requestDetailsById(drink.id)
-          const details = await request.promise
-
-          if (!isActive || !details) {
-            return
-          }
-
-          if (details.alcoholicStatus) {
-            setStatusById((currentStatuses) => ({
-              ...currentStatuses,
-              [drink.id]: details.alcoholicStatus,
-            }))
-          }
-        } catch (error) {
-          if (isActive && error?.name !== 'AbortError') {
-          setStatusEnrichmentMessage(
-            'Der Alkoholstatus einiger Cocktails konnte nicht überprüft werden.',
-          )
-          }
-        }
-      }),
-    )
-
-    return () => {
-      isActive = false
-    }
-  }, [cocktailCollection.status, featuredDrinks, requestDetailsById])
-
   useEffect(() => {
     if (!isRecipeOpen) {
       return undefined
     }
 
+    const root = document.documentElement
+    const previousRootOverflow = root.style.overflow
     const previousOverflow = document.body.style.overflow
+    root.style.overflow = 'hidden'
     document.body.style.overflow = 'hidden'
 
     return () => {
+      root.style.overflow = previousRootOverflow
       document.body.style.overflow = previousOverflow
     }
   }, [isRecipeOpen])
@@ -446,17 +374,36 @@ function App() {
 
     abortOccasionRequests()
     setSelectedOccasionId(occasion.id)
-    setOccasionCollection({
-      items: [],
-      status: 'loading',
-      errorMessage: '',
+    loadDrinkGroup(occasion.cocktailIds, occasionRequest, setOccasionCollection, {
+      onlyAlcoholFree: occasion.id === 'children-birthday',
+      errorMessage: 'Die Auswahl für diesen Anlass konnte nicht geladen werden. Bitte versuche es später erneut.',
     })
+  }
 
-    const requests = occasion.cocktailIds.map((id) =>
-      requestDetailsById(id),
-    )
-    const request = { occasionId: occasion.id, requests }
-    occasionRequest.current = request
+  function handleSelectTheme(themeId) {
+    if (selectedTheme?.id === themeId && themeCollection.status !== 'error') return
+
+    const theme = nonAlcoholicThemes.find(({ id }) => id === themeId)
+    setSelectedTheme(theme)
+    loadDrinkGroup(theme.cocktailIds, themeRequest, setThemeCollection, {
+      onlyAlcoholFree: true,
+      retry: true,
+      errorMessage: 'Die alkoholfreien Drinks konnten nicht geladen werden. Bitte versuche es erneut.',
+    })
+  }
+
+  function handleResetTheme() {
+    themeRequest.current = null
+    setSelectedTheme(null)
+    setThemeCollection(INITIAL_COLLECTION)
+  }
+
+  function loadDrinkGroup(ids, requestRef, setCollection, { onlyAlcoholFree, retry = false, errorMessage }) {
+    setCollection({ items: [], status: 'loading', errorMessage: '' })
+
+    const requests = ids.map((id) => requestDetailsById(id, { retry }))
+    const request = { requests }
+    requestRef.current = request
 
     Promise.all(
       requests.map((detailRequest) =>
@@ -466,18 +413,18 @@ function App() {
       ),
     )
       .then((drinks) => {
-        if (occasionRequest.current !== request) {
+        if (requestRef.current !== request) {
           return
         }
 
         const availableDrinks = drinks.filter(
           (drink) =>
             drink &&
-            (occasion.id !== 'children-birthday' ||
-              drink.alcoholicStatus === 'Non alcoholic'),
+            (!onlyAlcoholFree ||
+              classifyAlcoholStatus(drink.alcoholicStatus) === 'Non alcoholic'),
         )
 
-        setOccasionCollection({
+        setCollection({
           items: availableDrinks,
           status: availableDrinks.length > 0 ? 'success' : 'empty',
           errorMessage: '',
@@ -485,18 +432,13 @@ function App() {
       })
       .catch((error) => {
         if (
-          occasionRequest.current !== request ||
+          requestRef.current !== request ||
           error?.name === 'AbortError'
         ) {
           return
         }
 
-        setOccasionCollection({
-          items: [],
-          status: 'error',
-          errorMessage:
-            'Die Auswahl für diesen Anlass konnte nicht geladen werden. Bitte versuche es später erneut.',
-        })
+        setCollection({ items: [], status: 'error', errorMessage })
       })
   }
 
@@ -686,13 +628,15 @@ function App() {
         />
       )}
 
-      <main id="main">
-        <div className="magic-stage">
+      <main id="main" className={isCollectionView ? view + '-stage' : undefined}>
+        <div className={view === 'quiz' ? 'quiz-stage' : view === 'home' ? 'magic-stage' : undefined}>
           <SiteHeader
             onFavoritesClick={handleFavoritesClick}
             onSearchClick={handleOpenSearch}
+            onNavigate={navigateHome}
           />
-          <HeroSection />
+          {view === 'home' ? <HeroSection onQuizStart={() => setView('quiz')} onCollectionOpen={openCollection} /> :
+            view === 'quiz' && <CocktailQuiz onExit={() => { quizReturnFocus.current = true; setView('home') }} onOpenRecipe={handleOpenRecipe} favorites={favorites} onToggleFavorite={handleToggleFavorite} />}
         </div>
         {isSearchOpen && !isRecipeOpen && (
           <SearchDialog
@@ -704,40 +648,69 @@ function App() {
             {searchResults}
           </SearchDialog>
         )}
-        {!isSearchOpen && searchResults}
-
+        {view === 'home' && !isSearchOpen && searchResults}
+        {isCollectionView && (
+          <div className="collection-view-back page-section">
+            <button ref={collectionBack} className="section-heading__action" type="button" onClick={() => setView('home')}>Zurück</button>
+          </div>
+        )}
+        {view === 'occasions' && (
         <OccasionSection
           occasions={occasions}
           selectedOccasionId={selectedOccasionId}
           onSelectOccasion={handleSelectOccasion}
+          framed
         />
+        )}
 
-        {selectedOccasion && (
+        {isThemeView && (
+          <OccasionSection
+            occasions={nonAlcoholicThemes}
+            selectedOccasionId={selectedTheme?.id}
+            onSelectOccasion={handleSelectTheme}
+            sectionId="non-alcoholic"
+            title="Magie ohne Promille"
+            eyebrow="DIE MAGIE DER NATUR"
+            intro="Entdecke die pure Magie natürlicher Essenzen."
+          />
+        )}
+
+        {isCollectionView && selectedDrinkGroup && (
           <section
-            className="occasion-results page-section"
-            aria-label={`Drinks für ${selectedOccasion.name}`}
-            aria-busy={occasionCollection.status === 'loading'}
+            className={isThemeView
+              ? 'occasion-results page-section elixir-collection botanical-collection'
+              : 'occasion-results page-section elixir-collection'}
+            aria-label={`Drinks für ${selectedDrinkGroup.name}`}
+            aria-busy={drinkGroupCollection.status === 'loading'}
           >
             <div className="section-heading">
               <div>
-                <p className="section-heading__overline">Deine Auswahl</p>
-                <h2>Drinks für {selectedOccasion.name}</h2>
+                <p className="section-heading__overline">
+                  {isThemeView ? selectedDrinkGroup.name : 'DAS PORTAL IST GEÖFFNET'}
+                </p>
+                <h2>{isThemeView
+                  ? 'Die Sammlung der reinen Elixiere'
+                  : OCCASION_RESULT_TITLES[selectedDrinkGroup.id]
+                    ?? `Elixiere für ${selectedDrinkGroup.name}`}
+                </h2>
+                {!isThemeView && <AlchemyOrnament />}
               </div>
               <button
                 className="section-heading__action"
                 type="button"
-                onClick={handleResetOccasion}
+                onClick={isThemeView ? handleResetTheme : handleResetOccasion}
               >
-                Anlass zurücksetzen
+                {isThemeView ? 'Auswahl zurücksetzen' : 'Anlass zurücksetzen'}
               </button>
             </div>
 
-            {occasionCollection.items.length > 0 && (
+            {drinkGroupCollection.items.length > 0 && (
               <div className="cocktail-grid">
-                {occasionCollection.items.map((drink) => (
+                {drinkGroupCollection.items.map((drink) => (
                   <DrinkCard
                     key={drink.id}
                     drink={drink}
+                    variant="elixir"
                     isFavorite={favorites.some(
                       (favorite) => favorite.id === drink.id,
                     )}
@@ -749,79 +722,16 @@ function App() {
             )}
 
             <CollectionFeedback
-              status={occasionCollection.status}
-              errorMessage={occasionCollection.errorMessage}
-              emptyMessage="Für diesen Anlass wurden keine passenden Drinks gefunden."
+              status={drinkGroupCollection.status}
+              errorMessage={drinkGroupCollection.errorMessage}
+              emptyMessage={isThemeView
+                ? 'Für diese Auswahl wurden keine passenden alkoholfreien Drinks gefunden.'
+                : 'Für diesen Anlass wurden keine passenden Drinks gefunden.'}
             />
           </section>
         )}
 
-        <section className="discovery-section page-section">
-          <div className="discovery-layout">
-            <section
-              className="inspiration"
-              id="inspiration"
-              aria-labelledby="inspiration-title"
-              aria-busy={cocktailCollection.status === 'loading'}
-            >
-              <div className="section-heading section-heading--compact">
-                <div>
-                  <p className="section-heading__overline">
-                    Aus der TheCocktailDB
-                  </p>
-                  <h2 id="inspiration-title">Cocktail-Inspiration.</h2>
-                </div>
-              </div>
-
-              <div className="cocktail-grid cocktail-grid--inspiration">
-                {visibleFeaturedDrinks.map((drink) => (
-                  <DrinkCard
-                    key={drink.id}
-                    drink={drink}
-                    isFavorite={favorites.some(
-                      (favorite) => favorite.id === drink.id,
-                    )}
-                    onToggleFavorite={handleToggleFavorite}
-                    onOpenRecipe={handleOpenRecipe}
-                  />
-                ))}
-              </div>
-              <CollectionFeedback
-                status={
-                  cocktailCollection.status === 'success' &&
-                  featuredDrinks.length === 0
-                    ? 'empty'
-                    : cocktailCollection.status
-                }
-                errorMessage={cocktailCollection.errorMessage}
-                emptyMessage="Zurzeit sind keine Cocktails verfügbar."
-              />
-              {statusEnrichmentMessage && (
-                <p className="collection-feedback" aria-live="polite">
-                  {statusEnrichmentMessage}
-                </p>
-              )}
-            </section>
-
-            <NonAlcoholicPromotion
-              drink={nonAlcoholicDrinks[0]}
-              status={nonAlcoholicCollection.status}
-            />
-          </div>
-        </section>
-
-        <NonAlcoholicSelection
-          drinks={nonAlcoholicDrinks}
-          status={nonAlcoholicCollection.status}
-          errorMessage={nonAlcoholicCollection.errorMessage}
-          favorites={favorites}
-          onToggleFavorite={handleToggleFavorite}
-          onOpenRecipe={handleOpenRecipe}
-        />
-
       </main>
-
-      <SiteFooter />
     </div>
   )
 }

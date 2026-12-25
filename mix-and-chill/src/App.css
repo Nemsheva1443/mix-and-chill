@@ -476,6 +476,335 @@
   box-shadow: 0 0 0 2px var(--color-accent-gold);
 }
 
+.portal-gallery {
+  max-inline-size: 1440px;
+  margin-inline: auto;
+}
+
+.occasions-stage .occasion-grid {
+  gap: var(--space-3) 0;
+}
+
+.portal-gallery__disclosure {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  margin-block-start: var(--space-3);
+}
+
+.portal-gallery__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--color-gold-text);
+  font: 500 1rem var(--font-display);
+  cursor: pointer;
+}
+
+.portal-gallery__toggle::before,
+.portal-gallery__toggle::after {
+  content: '';
+  inline-size: clamp(12px, 6vw, 72px);
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-gold-border));
+}
+
+.portal-gallery__toggle::after {
+  transform: scaleX(-1);
+}
+
+.portal-gallery__toggle-label {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.portal-gallery__toggle:hover {
+  color: var(--color-gold-light);
+}
+
+.portal-gallery__toggle:focus-visible {
+  outline: 2px solid var(--color-gold-light);
+  outline-offset: 4px;
+}
+
+.portal-gallery__chevron {
+  inline-size: 7px;
+  block-size: 7px;
+  flex: none;
+  border-inline-end: 1px solid currentColor;
+  border-block-end: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.portal-gallery__toggle[aria-expanded="true"] .portal-gallery__chevron {
+  transform: rotate(225deg);
+}
+
+.portal-gallery__selection {
+  margin: 0;
+  color: var(--color-gold-text);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.portal-gallery__extra {
+  margin-block-start: var(--space-4);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portal-gallery__extra:not([hidden]) {
+    animation: portal-gallery-reveal 220ms ease-out;
+  }
+
+  @keyframes portal-gallery-reveal {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@media (min-width: 700px) {
+  .occasions-stage .occasion-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.occasion-card--arched {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: visible;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
+}
+
+.occasion-card--arched .occasion-card__art,
+.occasion-card__portal-world {
+  background:
+    linear-gradient(rgb(2 7 4 / 26%), rgb(2 7 4 / 12%) 48%, rgb(2 7 4 / 26%)),
+    url('/images/occasions/portal-hall.jpg') var(--portal-position) / 500% 200% no-repeat;
+}
+
+.occasion-card--arched .occasion-card__art {
+  position: relative;
+  aspect-ratio: 3 / 5;
+}
+
+.occasion-card__portal-opening,
+.occasion-card__portal-world,
+.occasion-card__portal-magic {
+  position: absolute;
+  inset: 0;
+}
+
+.occasion-card__portal-opening {
+  clip-path: inset(
+    var(--portal-top) var(--portal-right) var(--portal-bottom) var(--portal-left)
+    round 50% 50% 0 0 / 39% 39% 0 0
+  );
+}
+
+.occasion-card__portal-world {
+  transform-origin: center 52%;
+}
+
+.occasion-card__portal-magic {
+  background:
+    radial-gradient(circle at 34% 47%, var(--portal-magic) 0.6px, transparent 2px),
+    radial-gradient(circle at 66% 57%, var(--portal-magic) 0.8px, transparent 2.5px),
+    radial-gradient(circle at 72% 36%, var(--portal-magic) 0.5px, transparent 2px),
+    radial-gradient(circle at 41% 65%, var(--portal-magic) 0.5px, transparent 2px),
+    radial-gradient(ellipse at 50% 82%, color-mix(in srgb, var(--portal-magic) 60%, transparent), transparent 50%);
+  opacity: 0.28;
+}
+
+.occasion-card--arched:is(:focus-visible, [aria-pressed="true"]) .occasion-card__portal-magic {
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .occasion-card__portal-world {
+    transition: transform 450ms ease-out;
+  }
+
+  .occasion-card__portal-magic {
+    transition: opacity 300ms ease-out;
+  }
+}
+
+.occasion-card.occasion-card--arched h3 {
+  --plaque-shape: polygon(0 50%, 9% 0, 91% 0, 100% 50%, 91% 100%, 9% 100%);
+  --plaque-rim: #ad8950;
+  position: relative;
+  inset: auto;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  inline-size: 80%;
+  min-block-size: calc(2lh + 2px);
+  margin: calc(-1 * var(--space-5)) auto 0;
+  padding: 1px 8%;
+  color: #e5c38b;
+  font-size: clamp(0.82rem, 1.19vw, 1.08rem);
+  text-wrap: balance;
+  hyphens: auto;
+  text-shadow: 0 1px 2px var(--color-page);
+  filter: drop-shadow(0 2px 2px var(--color-page));
+}
+
+.occasion-card--arched h3::before,
+.occasion-card--arched h3::after,
+.occasion-card--arched h3 span::before {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+}
+
+.occasion-card--arched h3::before {
+  z-index: -2;
+  inset: 0;
+  clip-path: var(--plaque-shape);
+  background:
+    linear-gradient(var(--color-gold-light), transparent 28%),
+    var(--plaque-rim);
+}
+
+.occasion-card--arched h3::after {
+  z-index: -1;
+  inset: 0.75px 1.5px;
+  clip-path: var(--plaque-shape);
+  background: linear-gradient(180deg, #35291d 0%, #19231a 50%, #211b13 100%);
+  box-shadow:
+    inset 0 2px 2px color-mix(in srgb, var(--color-gold-light) 21%, transparent),
+    inset 0 -3px 4px var(--color-page);
+}
+
+.occasion-card--arched h3 span::before {
+  inset: var(--space-1) 5px;
+  background: #80633d;
+  clip-path: polygon(evenodd,
+    0 50%, 9% 0, 91% 0, 100% 50%, 91% 100%, 9% 100%, 0 50%,
+    0.75px 50%, calc(9% + 0.75px) 0.75px, calc(91% - 0.75px) 0.75px,
+    calc(100% - 0.75px) 50%, calc(91% - 0.75px) calc(100% - 0.75px),
+    calc(9% + 0.75px) calc(100% - 0.75px), 0.75px 50%
+  );
+}
+
+@media (max-width: 699px) {
+  .occasion-card.occasion-card--arched h3 {
+    font-size: clamp(0.77rem, 3.28vw, 0.925rem);
+  }
+}
+
+.occasion-card--arched[aria-pressed="true"] {
+  box-shadow: none;
+}
+
+.occasion-card.occasion-card--arched[aria-pressed="true"] h3 {
+  filter: drop-shadow(0 2px 2px var(--color-page))
+    drop-shadow(0 0 var(--space-2) rgb(244 217 160 / 48%));
+}
+
+.occasion-card.occasion-card--arched:focus-visible {
+  outline: none;
+}
+
+.occasion-card.occasion-card--arched:focus-visible h3 {
+  outline: 2px solid var(--color-gold-light);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .occasion-card--arched:hover .occasion-card__portal-magic {
+    opacity: 0.85;
+  }
+
+  .occasion-card--arched:hover h3 {
+    --plaque-rim: var(--color-gold-light);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .occasion-card--arched h3::before {
+    transition: background-color 200ms ease-out;
+  }
+
+  .occasion-card--arched:hover .occasion-card__portal-world {
+    transform: scale(1.055);
+  }
+}
+
+.occasion-frame-defs { position: absolute; }
+.occasion-card--framed {
+  isolation: isolate;
+  overflow: visible;
+  border-color: transparent;
+  background: transparent;
+}
+.occasion-card--framed .occasion-card__art {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--occasion-frame-clip);
+}
+.occasion-card.occasion-card--framed h3 {
+  right: calc(max(12px, 13%) + 16px);
+  bottom: max(12px, 12%);
+  left: max(12px, 13%);
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.occasion-card--framed .magic-frame { z-index: 1; }
+.occasion-card__arrow {
+  position: absolute;
+  right: max(12px, 12%);
+  bottom: max(12px, 12%);
+  color: var(--color-gold-light);
+  font-size: 15px;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+.occasion-card--framed:focus-visible .occasion-card__arrow { opacity: 1; }
+
+@media (hover: hover) {
+  .occasion-card--framed:hover .occasion-card__arrow { opacity: 1; }
+  .occasion-card--framed:hover .magic-frame {
+    filter: drop-shadow(0 3px 4px #170e08) drop-shadow(0 0 7px rgb(233 193 133 / 55%));
+  }
+}
+.occasion-card--framed:focus-visible .magic-frame {
+  filter: drop-shadow(0 3px 4px #170e08) drop-shadow(0 0 7px rgb(233 193 133 / 55%));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .occasion-card--framed .magic-frame { transition: filter 300ms ease; }
+  .occasion-card--framed .occasion-card__image { transition: transform 300ms ease; }
+  .occasion-card__arrow { transition: opacity 300ms ease; }
+  .occasion-card--framed:focus-visible .occasion-card__image { transform: scale(1.045); }
+
+  @media (hover: hover) {
+    .occasion-card--framed:hover .occasion-card__image { transform: scale(1.045); }
+  }
+}
+.occasion-card--framed .magic-frame__level { display: block; }
+.occasion-card--framed .magic-frame__perspective { display: none; }
+.occasion-card--framed[aria-pressed="true"] {
+  border-color: transparent;
+  box-shadow: none;
+}
+.occasion-card--framed[aria-pressed="true"] .magic-frame {
+  filter: drop-shadow(0 0 5px var(--color-accent-gold));
+}
+
 .occasion-card:focus-visible {
   outline: 2px solid var(--color-accent-gold);
   outline-offset: 3px;
@@ -655,6 +984,8 @@
 }
 
 .drink-card__status--alcohol-free {
+  margin-top: 5px;
+  font-size: 16px;
   background: var(--color-status-success-bg);
   color: var(--color-status-success-text);
 }
@@ -873,32 +1204,61 @@
   color: var(--color-status-error);
 }
 
+.recipe-dialog-backdrop {
+  --recipe-dialog-inset: 20px;
+  padding: var(--recipe-dialog-inset);
+}
+
 .recipe-dialog {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: min(100%, 1080px);
-  max-height: min(90vh, 860px);
+  --recipe-dialog-height: min(860px, calc(100vh - 2 * var(--recipe-dialog-inset)));
+  max-height: var(--recipe-dialog-height);
   overflow: hidden;
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid #936232;
   border-radius: var(--radius-panel);
-  background: var(--color-surface);
+  background: radial-gradient(ellipse at top right, var(--color-surface-raised), #04120b 78%);
   box-shadow: 0 16px 40px rgb(0 0 0 / 32%);
+}
+
+@supports (height: 100dvh) {
+  .recipe-dialog {
+    --recipe-dialog-height: min(860px, calc(100dvh - 2 * var(--recipe-dialog-inset)));
+  }
+}
+
+.recipe-dialog__scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.recipe-dialog__scroll:focus-visible {
+  outline: 2px solid var(--color-accent-gold);
+  outline-offset: -3px;
 }
 
 .recipe-dialog__layout {
   display: grid;
-  min-height: min(620px, 78vh);
-  max-height: min(860px, 90vh);
+  min-height: min(620px, 78vh, calc(var(--recipe-dialog-height) - 2px));
+  min-height: min(620px, 78dvh, calc(var(--recipe-dialog-height) - 2px));
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
 }
 
 .recipe-dialog__image {
+  position: relative;
   min-height: 0;
+  max-height: calc(var(--recipe-dialog-height) - 2px);
   overflow: hidden;
   background: var(--color-surface-raised);
 }
 
 .recipe-dialog__image img,
 .recipe-dialog__image-fallback {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -918,8 +1278,11 @@
 
 .recipe-dialog__content {
   min-width: 0;
-  overflow-y: auto;
+  overflow-wrap: anywhere;
   padding: 52px clamp(24px, 4vw, 48px) 36px;
+  background:
+    linear-gradient(180deg, rgb(4 18 11 / 65%), rgb(4 18 11 / 82%)),
+    var(--color-surface) url('/images/magic/quiz-background.png') center / cover no-repeat;
 }
 
 .recipe-dialog__close {
@@ -1080,6 +1443,11 @@
 }
 
 @media (min-width: 1200px) {
+  .occasions-stage .occasion-grid,
+  .non-alcoholic-stage .occasion-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
   .cocktail-grid--inspiration {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -1189,19 +1557,21 @@
     padding: 8px;
   }
 
+  .recipe-dialog-backdrop {
+    --recipe-dialog-inset: 8px;
+  }
+
   .recipe-dialog {
     width: 100%;
     height: 100%;
-    max-height: none;
     border-radius: var(--radius-control);
   }
 
   .recipe-dialog__layout {
-    height: 100%;
     min-height: 0;
-    max-height: none;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(180px, 30vh) minmax(0, 1fr);
+    grid-template-rows: max(180px, 30vh) auto;
+    grid-template-rows: max(180px, 30dvh) auto;
   }
 
   .recipe-dialog__content {
@@ -1260,6 +1630,488 @@
 }
 
 /* Magical homepage. Existing collection styles retain their original tokens. */
+.magic-quiz-trigger { border: 0; background: transparent; cursor: pointer; }
+.occasions-stage,
+.non-alcoholic-stage {
+  min-height: 100vh;
+  background: linear-gradient(rgb(2 7 4 / 86%), var(--color-page)), url('/images/magic/quiz-background.png') center top / cover no-repeat;
+}
+.collection-view-back { padding-block: 24px 0; }
+.non-alcoholic-stage {
+  --garden-bronze: color-mix(in srgb, var(--color-gold-border) 52%, transparent);
+}
+
+.non-alcoholic-stage .occasion-section {
+  padding-block: clamp(var(--space-4), 2vw, var(--space-8)) var(--space-8);
+}
+
+.non-alcoholic-stage .occasion-section .section-heading {
+  justify-content: center;
+  margin-block-end: clamp(var(--space-4), 2.5vw, var(--space-8));
+  text-align: center;
+}
+
+.non-alcoholic-stage .section-heading h2 {
+  color: var(--color-gold-text);
+  text-wrap: balance;
+}
+
+.non-alcoholic-stage .section-heading__overline {
+  color: var(--color-gold-light);
+  letter-spacing: 0.18em;
+}
+
+.non-alcoholic-stage .occasion-intro {
+  max-inline-size: 40ch;
+  margin-inline: auto;
+  color: var(--color-text);
+  font: 400 clamp(1.05rem, 2vw, 1.35rem) / 1.45 var(--font-display);
+  text-wrap: balance;
+}
+
+.botanical-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+  color: var(--color-gold-light);
+}
+
+.botanical-ornament::before,
+.botanical-ornament::after {
+  inline-size: clamp(24px, 7vw, 76px);
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-gold-border));
+  content: '';
+}
+
+.botanical-ornament::after { rotate: 180deg; }
+
+.botanical-ornament span {
+  inline-size: 15px;
+  block-size: 9px;
+  border: 1px solid currentColor;
+  border-radius: 0 70%;
+  background: linear-gradient(152deg, transparent 44%, currentColor 50%, transparent 57%);
+  rotate: -22deg;
+}
+.occasions-stage .occasion-section {
+  padding-top: clamp(var(--space-4), 2vw, var(--space-8));
+}
+.occasions-stage .occasion-section .section-heading {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  text-align: center;
+  justify-content: stretch;
+}
+.occasions-stage .occasion-section .section-heading__overline {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+}
+.occasions-stage .occasion-section h2,
+.non-alcoholic-stage .occasion-section h2 {
+  color: var(--color-gold-text);
+  font-size: clamp(28px, 3.2vw, 48px);
+  text-wrap: balance;
+}
+.occasions-stage .occasion-section .magic-ornament {
+  margin-top: var(--space-2);
+}
+.occasions-stage .occasion-section .magic-ornament svg {
+  width: var(--space-6);
+  height: var(--space-6);
+}
+.occasions-stage .occasion-section .magic-ornament span {
+  width: clamp(var(--space-8), 8vw, var(--space-20));
+}
+.occasions-stage .occasion-intro {
+  max-width: 46ch;
+  margin-inline: auto;
+  text-wrap: pretty;
+}
+.occasions-stage .occasion-section .section-heading__action {
+  justify-self: end;
+}
+@media (min-width: 1024px) {
+  .occasions-stage .occasion-section .section-heading > * {
+    grid-area: 1 / 1;
+  }
+}
+.non-alcoholic-stage .occasion-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-inline-size: 1440px;
+  margin-inline: auto;
+  gap: var(--space-3) 0;
+  border-block-end: 1px solid var(--garden-bronze);
+}
+
+.non-alcoholic-stage .occasion-card {
+  flex: 0 0 50%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .non-alcoholic-stage .occasion-card {
+    flex-basis: calc(100% / 3);
+  }
+}
+
+@media (min-width: 1200px) {
+  .non-alcoholic-stage .occasion-card {
+    flex-basis: 20%;
+  }
+}
+
+.non-alcoholic-stage .occasion-card__art {
+  position: relative;
+  aspect-ratio: 3 / 5;
+  mask-image: linear-gradient(black 76%, transparent);
+}
+
+.non-alcoholic-stage .occasion-card__scrim {
+  display: none;
+}
+
+.non-alcoholic-stage .occasion-card h3 {
+  position: static;
+  align-content: center;
+  min-block-size: 3.5rem;
+  margin: 0;
+  padding: var(--space-2);
+  color: var(--color-gold-text);
+  font: 500 clamp(1rem, 1.6vw, 1.375rem) / 1.12 var(--font-display);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.non-alcoholic-stage .occasion-card[aria-pressed="true"] {
+  box-shadow: none;
+}
+
+.non-alcoholic-stage .occasion-card[aria-pressed="true"] h3 {
+  color: var(--color-gold-light);
+  box-shadow: inset 0 -2px var(--color-gold-light);
+}
+
+.non-alcoholic-stage .occasion-card:focus-visible {
+  outline: 2px solid var(--color-gold-light);
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .non-alcoholic-stage .occasion-card:hover h3 {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+
+.non-alcoholic-stage .botanical-collection {
+  --elixir-surface: color-mix(in srgb, var(--color-card) 52%, var(--color-emerald));
+  --elixir-contour: var(--color-gold-border);
+  --elixir-gold: var(--color-gold-light);
+  --elixir-text: var(--color-gold-text);
+  --elixir-light: var(--color-gold-light);
+  border-top-color: var(--garden-bronze);
+}
+
+.occasions-stage .elixir-collection {
+  --elixir-surface: #19231a;
+  --elixir-contour: #80633d;
+  --elixir-gold: #ad8950;
+  --elixir-text: #e5c38b;
+  --elixir-light: #f4d9a0;
+  background: #060f0b;
+  border-top-color: var(--elixir-contour);
+}
+
+.elixir-collection .section-heading {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.elixir-collection .section-heading__overline {
+  color: var(--elixir-gold);
+  letter-spacing: 0.18em;
+}
+
+.elixir-collection .section-heading h2 {
+  color: var(--elixir-text);
+}
+
+.elixir-collection .magic-ornament {
+  margin-block-start: var(--space-3);
+  color: var(--elixir-gold);
+}
+
+.elixir-collection .magic-ornament svg {
+  width: 24px;
+  height: 24px;
+}
+
+.elixir-collection .magic-ornament span {
+  width: clamp(24px, 8vw, 88px);
+  border-top-color: var(--elixir-contour);
+}
+
+.elixir-collection .cocktail-grid {
+  --elixir-columns: 1;
+  --elixir-gap: clamp(var(--space-3), 2vw, var(--space-6));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-inline-size: 1440px;
+  margin-inline: auto;
+  gap: var(--elixir-gap);
+}
+
+.elixir-collection .drink-card--elixir {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 min(15rem, calc((100% - (var(--elixir-columns) - 1) * var(--elixir-gap)) / var(--elixir-columns)));
+  min-inline-size: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--elixir-surface);
+  border-color: var(--elixir-contour);
+  border-radius: var(--space-2);
+}
+
+@media (min-width: 380px) {
+  .elixir-collection .cocktail-grid {
+    --elixir-columns: 2;
+  }
+}
+
+@media (min-width: 740px) {
+  .elixir-collection .cocktail-grid {
+    --elixir-columns: 3;
+  }
+}
+
+@media (min-width: 1024px) {
+  .elixir-collection .cocktail-grid {
+    --elixir-columns: 4;
+  }
+}
+
+@media (min-width: 1360px) {
+  .elixir-collection .cocktail-grid {
+    --elixir-columns: 6;
+  }
+}
+
+.drink-card--elixir::after {
+  --corner-stroke: linear-gradient(var(--elixir-gold), var(--elixir-gold));
+  position: absolute;
+  z-index: 1;
+  inset: 5px;
+  border-radius: 3px;
+  background:
+    var(--corner-stroke) top left / 12px 1px,
+    var(--corner-stroke) top left / 1px 12px,
+    var(--corner-stroke) top right / 12px 1px,
+    var(--corner-stroke) top right / 1px 12px,
+    var(--corner-stroke) bottom left / 12px 1px,
+    var(--corner-stroke) bottom left / 1px 12px,
+    var(--corner-stroke) bottom right / 12px 1px,
+    var(--corner-stroke) bottom right / 1px 12px;
+  background-repeat: no-repeat;
+  opacity: 0.68;
+  pointer-events: none;
+  content: '';
+}
+
+.drink-card--elixir .drink-card__image-frame {
+  aspect-ratio: 3 / 4;
+  background: radial-gradient(ellipse at center, var(--elixir-surface), #060f0b);
+}
+
+.drink-card--elixir .drink-card__image {
+  object-fit: contain;
+  filter: sepia(8%) saturate(1.03);
+}
+
+.drink-card--elixir .drink-card__image-frame::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(transparent 77%, var(--elixir-surface)),
+    radial-gradient(ellipse at center, transparent 56%, rgb(6 15 11 / 26%));
+  pointer-events: none;
+  content: '';
+}
+
+.elixir-collection .drink-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  text-align: center;
+}
+
+.elixir-collection .drink-card__name {
+  align-content: center;
+  min-block-size: 2lh;
+}
+
+.elixir-collection .drink-card__status {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.elixir-collection .drink-card__name,
+.elixir-collection .drink-card__favorite,
+.elixir-collection .drink-card__recipe-action {
+  color: var(--elixir-text);
+}
+
+.elixir-collection .drink-card__favorite {
+  z-index: 1;
+  border-color: var(--elixir-contour);
+}
+
+.elixir-collection .drink-card__recipe-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: auto;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.elixir-collection .drink-card__recipe-action:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--elixir-gold);
+}
+
+.drink-card__recipe-arrow {
+  position: relative;
+  inline-size: 13px;
+  border-top: 1px solid var(--elixir-gold);
+}
+
+.drink-card__recipe-arrow::after {
+  position: absolute;
+  inset: -3.5px 0 auto auto;
+  width: 6px;
+  height: 6px;
+  border-top: 1px solid var(--elixir-gold);
+  border-right: 1px solid var(--elixir-gold);
+  transform: rotate(45deg);
+  content: '';
+}
+
+.elixir-collection button:focus-visible {
+  outline: 2px solid var(--color-gold-light);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .elixir-collection .drink-card:hover {
+    border-color: var(--elixir-gold);
+    box-shadow: 0 0 var(--space-2) color-mix(in srgb, var(--elixir-light) 10%, transparent);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .elixir-collection .drink-card {
+    transition: border-color 220ms ease, box-shadow 220ms ease;
+  }
+
+  .elixir-collection .drink-card__image {
+    transition: transform 280ms ease-out;
+  }
+
+  .elixir-collection .drink-card:hover .drink-card__image {
+    transform: scale(1.02);
+  }
+}
+.occasion-intro {
+  margin: 8px 0 0;
+  color: var(--color-text-secondary);
+}
+
+.quiz-stage {
+  min-height: 100svh;
+  color: var(--color-gold-text);
+  background: #020704 url('/images/magic/quiz-background.png') center / cover no-repeat;
+}
+.cocktail-quiz { max-width: 1440px; margin: auto; padding: 32px 24px; text-align: center; }
+.cocktail-quiz h1 { font-family: var(--font-display); font-size: clamp(28px, 3.2vw, 48px); margin: 0; }
+.quiz-question { font-family: var(--font-display); font-size: clamp(22px, 2vw, 30px); }
+.quiz-options { display: flex; justify-content: center; gap: clamp(16px, 3vw, 48px); align-items: end; }
+.quiz-potion {
+  position: relative; width: min(22%, 240px); padding: 0; border: 0; background: transparent;
+  color: #28170b; cursor: pointer; transition: transform 180ms ease, filter 180ms ease;
+}
+.quiz-potion img { display: block; width: 100%; height: auto; }
+/* Equalize visible silhouettes, not source canvases; originals stay untouched. */
+.quiz-potion--green img { transform: translateY(1%) scale(1.032); }
+.quiz-potion--red img { transform: translateY(1.8%) scale(1.138); }
+.quiz-potion--purple img { transform: scale(.993); }
+.quiz-potion--gold { --quiz-label-dot: #e7aa56; }
+.quiz-potion--green { --quiz-label-dot: #70c77e; }
+.quiz-potion--red { --quiz-label-dot: #e5777c; }
+.quiz-potion--purple { --quiz-label-dot: #bb8ae7; }
+.quiz-label {
+  display: block; position: relative; margin: 12px 5% 0; padding: 10px 12%;
+  isolation: isolate; border: 3px solid transparent;
+  color: var(--color-gold-text);
+  font: 600 clamp(17px, 1.4vw, 23px) var(--font-display);
+}
+.quiz-label::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 8% 50%, var(--quiz-label-dot) 2.5px, transparent 4px),
+    radial-gradient(circle at 92% 50%, var(--quiz-label-dot) 2.5px, transparent 4px);
+}
+.quiz-label .magic-frame__level { display: block; }
+.quiz-label .magic-frame__perspective { display: none; }
+.quiz-potion:hover, .quiz-potion[aria-pressed='true'] { transform: translateY(-5px); filter: drop-shadow(0 0 12px #e9c18580); }
+.quiz-potion[aria-pressed='true'] .quiz-label::after { content: ' ✓'; }
+.quiz-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
+.quiz-actions button, .quiz-result button { padding: 12px 24px; min-height: 44px; border: 1px solid #936232; background: #04120b; color: #ebca93; font: inherit; cursor: pointer; }
+.cocktail-quiz button:disabled { opacity: .55; cursor: not-allowed; }
+.quiz-stage :focus-visible { outline: 2px solid #e9c185; outline-offset: 5px; }
+.quiz-result { max-width: 600px; margin: 24px auto; }
+.quiz-result img { width: min(100%, 300px); height: auto; }
+.quiz-result h2 { font: 32px var(--font-display); }
+.quiz-results { margin-top: 24px; text-align: left; }
+.quiz-results .drink-card { background: var(--color-card); color: var(--color-text); border-color: var(--color-gold-border); }
+.occasions-stage .occasion-results .drink-card__name,
+.quiz-results .drink-card__name,
+.quiz-results .drink-card__recipe-action { color: var(--color-gold-text); }
+.quiz-results .drink-card__name { font-style: italic; }
+.quiz-results .drink-card__status { color: var(--color-text); }
+.cocktail-quiz [role='alert'] { color: #f4e8d0; }
+@media (max-width: 767px) {
+  .cocktail-quiz { padding: 24px 16px; }
+  .quiz-options { flex-wrap: wrap; gap: 20px; }
+  .quiz-potion { width: calc(50% - 12px); max-width: 200px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quiz-potion { transition: none; }
+  .quiz-potion:hover, .quiz-potion[aria-pressed='true'] { transform: none; }
+}
 :root {
   --color-page: #020704;
   --color-card: #04120b;
@@ -1429,9 +2281,10 @@
 }
 .magic-scene { display: none; }
 .magic-cards {
+  --magic-card-gap: 1.2cqw;
   display: grid;
   grid-template-columns: minmax(0, 28.1cqw) minmax(0, 1fr) minmax(0, 28.1cqw);
-  gap: 1.2cqw;
+  gap: var(--magic-card-gap);
   padding-inline: 5.7cqw 2.8cqw;
 }
 .magic-card {
@@ -1450,15 +2303,19 @@
 .magic-card:nth-child(3) { grid-area: 1 / 3; }
 .magic-card:nth-child(4) { grid-area: 2 / 3; }
 @media (min-width: 1200px) {
-  /* Local perspective keeps each upper tablet's vanishing point centered.
-     Positive rotation recedes to the right; negative rotation to the left. */
+  /* Both tablets in a column share the midpoint of the row gap. */
   .magic-card--left, .magic-card--right {
-    transform-origin: 50% 50%;
+    transform-origin: 50% calc(100% + var(--magic-card-gap) / 2);
   }
-  .magic-card--left {
+  .magic-card--level {
+    transform-origin: 50% calc(0% - var(--magic-card-gap) / 2);
+  }
+  .magic-card--left,
+  .magic-card--level:nth-child(2) {
     transform: perspective(900px) rotateY(14deg);
   }
-  .magic-card--right {
+  .magic-card--right,
+  .magic-card--level:nth-child(4) {
     transform: perspective(900px) rotateY(-14deg);
   }
 }
@@ -1606,4 +2463,8 @@
   .magic-header { column-gap: 4px; }
   .magic-brand { font-size: 20px; }
   .magic-brand svg { display: none; }
+}
+
+img[data-custom-cocktail-image] {
+  object-fit: contain;
 }

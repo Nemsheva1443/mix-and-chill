@@ -8,6 +8,7 @@ import {
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
+import { acceptsEssence } from './quizCatalog.js'
 import {
   getCocktailsByCategory,
   getRandomCocktail,
@@ -34,8 +35,17 @@ describe('magical homepage – approved Red phase', () => {
     }
   })
 
+  it('[MAG02] opens the quiz from the available magical card', async () => {
+    setupHomepage()
+    const user = userEvent.setup()
+    render(<App />)
+    const card = screen.getByRole('heading', { name: 'Verzaubere mich!' }).closest('article')
+    expect(within(card).queryByText('Bald verfügbar')).not.toBeInTheDocument()
+    await user.click(within(card).getByRole('button', { name: 'Verzaubere mich!' }))
+    expect(screen.getByRole('heading', { name: /Die Macht der Gefühle/i })).toBeVisible()
+  })
+
   it.each([
-    ['MAG02', 'Verzaubere mich!'],
     ['MAG03', 'Die Kammer der Zutaten'],
   ])('[%s] marks %s as unavailable without interaction', (id, name) => {
     setupHomepage()
@@ -48,18 +58,42 @@ describe('magical homepage – approved Red phase', () => {
     expect(card.querySelector('a, button, input, [role="button"], [role="link"], [tabindex]')).toBeNull()
   })
 
-  it.each([
-    ['MAG04', 'Magische Anlässe', '#occasions'],
-    ['MAG05', 'Magie ohne Promille', '#non-alcoholic'],
-  ])('[%s] navigates from %s to its existing section', async (id, name, target) => {
+  it('[MAG04] opens the occasions view and returns focus to the home link', async () => {
     setupHomepage()
     const user = userEvent.setup()
     render(<App />)
-    const link = screen.getByRole('link', { name: new RegExp(name) })
-    expect(link).toHaveAttribute('href', target)
-    expect(document.querySelector(target)).toBeInTheDocument()
+    const link = screen.getByRole('link', { name: 'Magische Anlässe' })
+    expect(link).toHaveAttribute('href', '#occasions')
     await user.click(link)
-    expect(window.location.hash).toBe(target)
+    expect(document.querySelector('.occasions-stage #occasions')).toBeVisible()
+    const section = screen.getByRole('region', { name: 'Die Alchemie des Augenblicks' })
+    expect(within(section).getByRole('heading', { name: 'Die Alchemie des Augenblicks' })).toBeVisible()
+    expect(within(section).getByText('BESONDERE AUGENBLICKE')).toBeVisible()
+    expect(within(section).queryByText('Entdecke den Drink, der deinen besonderen Moment verzaubert.')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Verzaubere mich!' })).not.toBeInTheDocument()
+    const back = screen.getByRole('button', { name: 'Zurück' })
+    expect(back).toHaveFocus()
+    await user.click(back)
+    expect(screen.getByRole('link', { name: 'Magische Anlässe' })).toHaveFocus()
+  })
+
+  it('[MAG05] opens the alcohol-free view and returns focus to the home link', async () => {
+    setupHomepage()
+    const user = userEvent.setup()
+    render(<App />)
+    const link = screen.getByRole('link', { name: 'Magie ohne Promille' })
+    expect(link).toHaveAttribute('href', '#non-alcoholic')
+    expect(document.querySelector('#non-alcoholic')).not.toBeInTheDocument()
+    await user.click(link)
+    expect(document.querySelector('.non-alcoholic-stage #non-alcoholic')).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Magie ohne Promille' })).toBeVisible()
+    expect(screen.getByText('Ohne Alkohol')).toBeVisible()
+    expect(screen.getByText('Wähle eine Tafel und entdecke passende alkoholfreie Cocktails.')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Verzaubere mich!' })).not.toBeInTheDocument()
+    const back = screen.getByRole('button', { name: 'Zurück' })
+    expect(back).toHaveFocus()
+    await user.click(back)
+    expect(screen.getByRole('link', { name: 'Magie ohne Promille' })).toHaveFocus()
   })
 
   it('[MAG06] renders Über das Projekt without an interactive target', () => {
@@ -129,12 +163,21 @@ describe('magical homepage – approved Red phase', () => {
     for (let step = 0; step < 30 && document.activeElement !== trigger; step += 1) {
       await user.tab()
       visited.add(document.activeElement)
-      expect(document.activeElement).not.toHaveTextContent(/Verzaubere mich|Die Kammer der Zutaten|Über das Projekt/)
+      expect(document.activeElement).not.toHaveTextContent(/Die Kammer der Zutaten|Über das Projekt/)
     }
     expect(trigger).toHaveFocus()
     expect(visited.has(trigger)).toBe(true)
     await user.keyboard('{Enter}')
     expect(screen.getByRole('dialog', { name: /suche|getränk suchen/i })).toContainElement(document.activeElement)
+    await user.keyboard('{Escape}')
+    const quizTrigger = screen.getByRole('button', { name: 'Verzaubere mich!' })
+    for (let step = 0; step < 30 && document.activeElement !== quizTrigger; step += 1) {
+      await user.tab()
+      expect(document.activeElement).not.toHaveTextContent(/Die Kammer der Zutaten|Über das Projekt/)
+    }
+    expect(quizTrigger).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('heading', { name: /Die Macht der Gefühle/i })).toBeVisible()
   })
 
   it('[MAG12] wraps focus in both directions inside the search dialog', async () => {
@@ -213,6 +256,303 @@ describe('magical homepage – approved Red phase', () => {
   })
 })
 
+describe('Magie ohne Promille themes', () => {
+  it('shows six recipe cards for each theme and opens the existing recipe dialog', async () => {
+    setupHomepage({
+      cocktails: [],
+      nonAlcoholicDrinks: [],
+      lookupHandler: (url) => {
+        const id = url.searchParams.get('i')
+        return createApiResponse([createDrink(id, 'Mocktail ' + id, {
+          strAlcoholic: 'Non alcoholic',
+          strInstructions: 'Mix with ice.',
+          strIngredient1: 'Soda water',
+        })])
+      },
+    })
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('link', { name: 'Magie ohne Promille' }))
+
+    for (const name of ['Morgentau-Elixir', 'Beerentraum', 'Mondscheingarten', 'Goldene Würze', 'Bitter-süsse Versuchung']) {
+      const tablet = screen.getByRole('button', { name, exact: true })
+      await user.click(tablet)
+      expect(tablet).toHaveAttribute('aria-pressed', 'true')
+      const results = screen.getByRole('region', { name: 'Drinks für ' + name })
+      await waitFor(() => {
+        expect(within(results).getAllByRole('button', { name: 'Rezept ansehen' })).toHaveLength(6)
+      })
+    }
+
+    const results = screen.getByRole('region', { name: 'Drinks für Bitter-süsse Versuchung' })
+    await user.click(within(results).getAllByRole('button', { name: 'Rezept ansehen' })[0])
+    expect(screen.getByRole('dialog', { name: 'Mocktail 15106' })).toBeVisible()
+    expect(screen.getByText('Mix with ice.')).toBeVisible()
+  })
+
+  it('excludes alcoholic, optionally alcoholic and missing-status drinks', async () => {
+    const alcohol = {
+      12704: 'Non alcoholic',
+      17176: 'Alcoholic',
+      12670: 'Optional alcohol',
+      13036: '',
+      12618: 'Non alcoholic',
+      12630: 'Non alcoholic',
+    }
+    setupHomepage({
+      cocktails: [],
+      nonAlcoholicDrinks: [],
+      lookupHandler: (url) => {
+        const id = url.searchParams.get('i')
+        return createApiResponse([createDrink(id, 'Mocktail ' + id, { strAlcoholic: alcohol[id] })])
+      },
+    })
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('link', { name: 'Magie ohne Promille' }))
+    await user.click(screen.getByRole('button', { name: 'Morgentau-Elixir' }))
+
+    const results = screen.getByRole('region', { name: 'Drinks für Morgentau-Elixir' })
+    expect(await within(results).findAllByRole('button', { name: 'Rezept ansehen' })).toHaveLength(3)
+    expect(within(results).getByRole('heading', { name: 'Mocktail 12704' })).toBeVisible()
+    expect(within(results).getByRole('heading', { name: 'Mocktail 12618' })).toBeVisible()
+    expect(within(results).getByRole('heading', { name: 'Mocktail 12630' })).toBeVisible()
+  })
+})
+
+// Quiz fixtures deliberately describe API transport, not unverified taste metadata.
+function setupQuizApi({ status = 'Non alcoholic', respond } = {}) {
+  return setupHomepage({
+    cocktails: [],
+    nonAlcoholicDrinks: [],
+    lookupHandler: (url, options) => {
+      const id = url.searchParams.get('i')
+      expect(id).toMatch(/^\d+$/)
+      const drink = createDrink(id, 'Quiz API Cocktail', {
+        strAlcoholic: status,
+        strDrinkThumb: 'https://example.com/quiz-api-cocktail.jpg',
+        strInstructions: 'Mix the test ingredients.',
+        strIngredient1: 'Orange juice',
+        strMeasure1: '100 ml',
+      })
+      return respond ? respond(drink, options) : Promise.resolve(createApiResponse([drink]))
+    },
+  })
+}
+
+const quizButton = (name) => screen.getByRole('button', {
+  name: ['Süß & fruchtig', 'Frisch & spritzig', 'Sauer', 'Herb & würzig'].includes(name)
+    ? new RegExp(' – ' + name + '$') : name,
+  exact: true,
+})
+const quizHeading = () => screen.getByRole('heading', { name: /Cocktails.*Süß & fruchtig/i })
+
+async function startQuiz(user) {
+  await user.click(quizButton('Verzaubere mich!'))
+  expect(screen.getByRole('heading', { name: /Die Macht der Gefühle/i })).toBeVisible()
+}
+
+async function answerQuiz(user) {
+  await startQuiz(user)
+  await user.click(quizButton('Feierlaune'))
+  await user.click(quizButton('Weiter'))
+  await user.click(quizButton('Süß & fruchtig'))
+}
+
+async function expectQuizResult() {
+  expect((await screen.findAllByRole('heading', { name: 'Quiz API Cocktail' })).length).toBeGreaterThan(1)
+  expect(quizHeading()).toBeVisible()
+  for (const card of screen.getAllByRole('heading', { name: 'Quiz API Cocktail' })) {
+    expect(card.closest('article').querySelector('img')).toHaveAttribute('src', 'https://example.com/quiz-api-cocktail.jpg')
+  }
+}
+
+describe('Verzaubere mich – approved quiz Red phase', () => {
+  it('[Q01] opens a separate quiz view and retains working header navigation', async () => {
+    setupQuizApi()
+    const user = userEvent.setup()
+    render(<App />)
+    await startQuiz(user)
+    expect(screen.getByText('Wie fühlst du dich heute?')).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'Die Kammer der Zutaten' })).not.toBeInTheDocument()
+    const header = within(screen.getByRole('banner'))
+    await user.click(header.getByRole('button', { name: 'Favoriten öffnen' }))
+    expect(screen.getByRole('dialog', { name: /favoriten/i })).toBeVisible()
+    await user.keyboard('{Escape}')
+    await user.click(header.getByRole('link', { name: 'Home' }))
+    expect(screen.getByRole('heading', { name: 'MIX & CHILL' })).toBeVisible()
+    expect(window.location.hash).toBe('#main')
+    expect(screen.queryByRole('heading', { name: /Die Macht der Gefühle/i })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['Süß & fruchtig', ['12572', '17195', '13036', '17210', '17205']],
+    ['Frisch & spritzig', ['11000', '12402', '11410', '11403', '13377']],
+    ['Sauer', ['11007', '11006', '13731', '11004', '17186']],
+    ['Herb & würzig', ['11003', '11001', '11728', '11008', '17212']],
+  ])('[Q02] opens matching API cards immediately after choosing %s', async (taste, ids) => {
+    const { apiRequests } = setupQuizApi()
+    const user = userEvent.setup()
+    render(<App />)
+    await startQuiz(user)
+    expect(quizButton('Weiter')).toBeDisabled()
+    await user.click(quizButton('Romantisch'))
+    await user.click(quizButton('Feierlaune'))
+    expect(quizButton('Romantisch')).toHaveAttribute('aria-pressed', 'false')
+    await user.click(quizButton('Weiter'))
+    for (const name of ['Süß & fruchtig', 'Frisch & spritzig', 'Sauer', 'Herb & würzig']) expect(quizButton(name)).toBeVisible()
+    expect(getLookupIds(apiRequests)).toHaveLength(0)
+    await user.click(quizButton(taste))
+    expect(await screen.findByRole('heading', { name: 'Cocktails – ' + taste })).toBeVisible()
+    await screen.findAllByRole('heading', { name: 'Quiz API Cocktail' })
+    expect(getLookupIds(apiRequests).sort()).toEqual([...ids].sort())
+    expect(screen.getAllByRole('button', { name: 'Rezept ansehen' })).toHaveLength(5)
+    expect(screen.queryByText('Welche magische Essenz wählst du?')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Weiter' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Cocktails – ' + taste }).closest('.quiz-stage')).not.toBeNull()
+  })
+
+  it('[Q03] preserves answers when going back and returns home from chapter I', async () => {
+    setupQuizApi()
+    const user = userEvent.setup()
+    render(<App />)
+    await answerQuiz(user)
+    await user.click(quizButton('Zurück'))
+    expect(quizButton('Süß & fruchtig')).toHaveAttribute('aria-pressed', 'true')
+    await user.click(quizButton('Zurück'))
+    expect(quizButton('Feierlaune')).toHaveAttribute('aria-pressed', 'true')
+    await user.click(quizButton('Zurück'))
+    expect(quizButton('Verzaubere mich!')).toHaveFocus()
+  })
+
+  it('[Q04] displays API name/image and an explanation tied to the selected mood and taste', async () => {
+    const { apiRequests } = setupQuizApi()
+    const user = userEvent.setup()
+    render(<App />)
+    await answerQuiz(user)
+    await expectQuizResult()
+    expect(screen.getByText(/Feierlaune.*Süß & fruchtig|Süß & fruchtig.*Feierlaune/i)).toBeVisible()
+    expect(getLookupIds(apiRequests).length).toBeGreaterThan(0)
+    expect(apiRequests.some(({ url }) => url.pathname.endsWith('/random.php'))).toBe(false)
+  })
+
+  it.each([
+    ['Ohne Alkohol', 'Non alcoholic', true], ['Mit Alkohol', 'Alcoholic', true],
+    ['Überrasch mich', 'Non alcoholic', true], ['Überrasch mich', 'Alcoholic', true],
+    ['Ohne Alkohol', 'Alcoholic', false], ['Ohne Alkohol', 'Optional alcohol', false],
+    ['Ohne Alkohol', '', false], ['Ohne Alkohol', 'Non_Alcoholic', false],
+    ['Mit Alkohol', 'Non alcoholic', false], ['Mit Alkohol', '', false],
+    ['Überrasch mich', 'Optional alcohol', false], ['Überrasch mich', '', false],
+  ])('[Q05] retains strict status validation: %s / %s', (essence, status, expected) => {
+    expect(acceptsEssence(status, essence)).toBe(expected)
+  })
+
+  it.each(['Optional alcohol', '', 'Non_Alcoholic'])('[Q05] excludes unverified API status %s from cards', async (status) => {
+    setupQuizApi({ status })
+    const user = userEvent.setup()
+    render(<App />)
+    await answerQuiz(user)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/kein|nicht|fehler/i)
+    expect(screen.queryByRole('button', { name: 'Rezept ansehen' })).not.toBeInTheDocument()
+  })
+
+  it.each(['network', 'empty', 'invalid', 'missing-image'])('[Q06] handles %s and permits a successful retry', async (failure) => {
+    let failing = true
+    setupQuizApi({ respond: (drink) => {
+      if (!failing) return Promise.resolve(createApiResponse([drink]))
+      if (failure === 'network') return Promise.reject(new Error('Controlled network failure'))
+      if (failure === 'empty') return Promise.resolve(createApiResponse(null))
+      if (failure === 'invalid') return Promise.resolve(createApiResponse([{ idDrink: drink.idDrink }]))
+      return Promise.resolve(createApiResponse([{ ...drink, strDrinkThumb: '' }]))
+    } })
+    const user = userEvent.setup()
+    render(<App />)
+    await answerQuiz(user)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/kein|nicht|fehler/i)
+    expect(screen.queryByRole('button', { name: 'Rezept ansehen' })).not.toBeInTheDocument()
+    failing = false
+    await user.click(quizButton('Erneut versuchen'))
+    await expectQuizResult()
+  })
+
+  it('[Q07] reuses the recipe dialog and returns focus to the result action', async () => {
+    setupQuizApi()
+    const user = userEvent.setup()
+    render(<App />)
+    await answerQuiz(user)
+    await expectQuizResult()
+    const trigger = screen.getAllByRole('button', { name: 'Rezept ansehen' })[0]
+    await user.click(trigger)
+    const dialog = await screen.findByRole('dialog', { name: /Quiz API Cocktail/i })
+    expect(within(dialog).getByText('Orange juice')).toBeVisible()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+  })
+
+  it('[Q08] clears all answers and the result on restart', async () => {
+    setupQuizApi()
+    const user = userEvent.setup()
+    render(<App />)
+    await answerQuiz(user)
+    await expectQuizResult()
+    await user.click(quizButton('Erneut verzaubern'))
+    expect(screen.getByRole('heading', { name: /Die Macht der Gefühle/i })).toBeVisible()
+    expect(quizButton('Feierlaune')).toHaveAttribute('aria-pressed', 'false')
+    expect(quizButton('Weiter')).toBeDisabled()
+    expect(screen.queryByRole('heading', { name: 'Quiz API Cocktail' })).not.toBeInTheDocument()
+    await user.click(quizButton('Entspannt'))
+    await user.click(quizButton('Weiter'))
+    expect(quizButton('Süß & fruchtig')).toHaveAttribute('aria-pressed', 'false')
+    await user.click(quizButton('Sauer'))
+    expect(await screen.findByRole('heading', { name: 'Cocktails – Sauer' })).toBeVisible()
+  })
+
+  it('[Q08] blocks duplicate submissions and ignores a late answer after leaving', async () => {
+    const pending = []
+    setupQuizApi({ respond: (drink, options) => new Promise((resolve) => pending.push({ drink, options, resolve })) })
+    const user = userEvent.setup()
+    render(<App />)
+    await startQuiz(user)
+    await user.click(quizButton('Feierlaune'))
+    await user.click(quizButton('Weiter'))
+    const trigger = quizButton('Süß & fruchtig')
+    await user.dblClick(trigger)
+    expect(await screen.findByRole('status')).toHaveTextContent(/lad|beschw|such/i)
+    expect(screen.queryByRole('button', { name: / – Süß & fruchtig$/ })).not.toBeInTheDocument()
+    await waitFor(() => expect(pending.length).toBeGreaterThan(0))
+    const ids = pending.map(({ drink }) => drink.idDrink)
+    expect(new Set(ids).size).toBe(ids.length)
+    await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Home' }))
+    await startQuiz(user)
+    await act(async () => {
+      for (const request of pending) request.resolve(createApiResponse([request.drink]))
+    })
+    expect(screen.getByRole('heading', { name: /Die Macht der Gefühle/i })).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'Quiz API Cocktail' })).not.toBeInTheDocument()
+    expect(quizButton('Weiter')).toBeDisabled()
+  })
+
+  it('[Q09] supports Tab, Space and Enter with focus moved on chapter changes', async () => {
+    setupQuizApi()
+    const user = userEvent.setup()
+    render(<App />)
+    await startQuiz(user)
+    const heading = screen.getByRole('heading', { name: /Die Macht der Gefühle/i })
+    expect(heading).toHaveFocus()
+    const choice = quizButton('Feierlaune')
+    for (let i = 0; i < 15 && document.activeElement !== choice; i += 1) await user.tab()
+    expect(choice).toHaveFocus()
+    await user.keyboard(' ')
+    expect(choice).toHaveAttribute('aria-pressed', 'true')
+    const next = quizButton('Weiter')
+    for (let i = 0; i < 15 && document.activeElement !== next; i += 1) await user.tab()
+    expect(next).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('heading', { name: /Das Geheimnis des Geschmacks/i })).toHaveFocus()
+  })
+})
+
 describe('cocktail name search', () => {
   it('searches by name and displays the matching cocktail and image', async () => {
     const cocktail = {
@@ -254,38 +594,11 @@ describe('cocktail name search', () => {
 })
 
 describe('homepage API sections', () => {
-  it('renders API-backed collections and retains the random-drink API helper', async () => {
-    const fetchMock = vi.fn()
-    const { apiRequests } = stubApiFetch(fetchMock)
-
+  it('starts without collection requests and retains the random-drink helper', async () => {
+    const { apiRequests } = stubApiFetch(vi.fn())
     render(<App />)
-
-    expect(
-      await screen.findByRole('heading', {
-        level: 2,
-        name: 'Cocktail-Inspiration.',
-      }),
-    ).toBeInTheDocument()
-    expect(await screen.findByText('Aperol Spritz')).toBeInTheDocument()
-    expect(screen.getByText('Afterglow')).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { name: 'Kindergeburtstag' }),
-    ).toBeInTheDocument()
-
-    expect(
-      apiRequests.some(
-        ({ url }) =>
-          url.pathname.endsWith('/filter.php') &&
-          url.searchParams.get('c') === 'Cocktail',
-      ),
-    ).toBe(true)
-    expect(
-      apiRequests.some(
-        ({ url }) =>
-          url.pathname.endsWith('/filter.php') &&
-          url.searchParams.get('a') === 'Non_Alcoholic',
-      ),
-    ).toBe(true)
+    expect(screen.getByRole('heading', { name: 'MIX & CHILL' })).toBeVisible()
+    expect(apiRequests).toHaveLength(0)
 
     const randomDrink = await getRandomCocktail()
 
@@ -442,6 +755,7 @@ const OCCASION_DRINK_FIXTURES = [
       ['13621', 'Tequila Sunrise', 'Alcoholic', 'quqyqp1480879103.jpg'],
       ['13731', 'Amaretto Sour', 'Alcoholic', 'xnzc541493070211.jpg'],
       ['12754', 'Sex on the Beach', 'Alcoholic', 'fi67641668420787.jpg'],
+      ['11000', 'Mojito', 'Alcoholic', 'metwgh1606770327.jpg'],
     ],
   },
   {
@@ -453,6 +767,7 @@ const OCCASION_DRINK_FIXTURES = [
       ['11202', 'Caipirinha', 'Alcoholic', 'jgvn7p1582484435.jpg'],
       ['11117', 'Blue Lagoon', 'Alcoholic', '5wm4zo1582579154.jpg'],
       ['11690', 'Mai Tai', 'Alcoholic', 'twyrrp1439907470.jpg'],
+      ['12704', 'Limeade', 'Non alcoholic', '5jdp5r1487603680.jpg'],
     ],
   },
   {
@@ -464,6 +779,7 @@ const OCCASION_DRINK_FIXTURES = [
       ['11113', 'Bloody Mary', 'Alcoholic', 't6caa21582485702.jpg'],
       ['11102', 'Black Russian', 'Alcoholic', '8oxlqf1606772765.jpg'],
       ['12954', 'Holloween Punch', 'Non alcoholic', 'lfeoe41504888925.jpg'],
+      ['11003', 'Negroni', 'Alcoholic', 'qgdu971561574065.jpg'],
     ],
   },
   {
@@ -475,6 +791,7 @@ const OCCASION_DRINK_FIXTURES = [
       ['14195', 'Snowball', 'Alcoholic', '7ibfs61504735416.jpg'],
       ['13971', 'Irish Coffee', 'Alcoholic', 'sywsqw1439906999.jpg'],
       ['12988', 'Mulled Wine', 'Alcoholic', 'iuwi6h1504735724.jpg'],
+      ['13032', 'Spiced Peach Punch', 'Non alcoholic', 'qxvypq1468924331.jpg'],
     ],
   },
   {
@@ -486,6 +803,7 @@ const OCCASION_DRINK_FIXTURES = [
       ['13837', 'Kir Royale', 'Alcoholic', 'yt9i7n1504370388.jpg'],
       ['178325', 'Aperol Spritz', 'Alcoholic', 'iloasq1587661955.jpg'],
       ['17195', 'Bellini', 'Alcoholic', 'eaag491504367543.jpg'],
+      ['17205', 'Mimosa', 'Alcoholic', 'juhcuu1504370685.jpg'],
     ],
   },
   {
@@ -497,6 +815,7 @@ const OCCASION_DRINK_FIXTURES = [
       ['12862', 'Aloha Fruit punch', 'Non alcoholic', 'wsyvrt1468876267.jpg'],
       ['12890', 'Cranberry Punch', 'Non alcoholic', 'mzgaqu1504389248.jpg'],
       ['13036', 'Strawberry Lemonade', 'Non alcoholic', 'spvvxp1468924425.jpg'],
+      ['12572', 'Bora Bora', 'Non alcoholic', 'xwuqvw1473201811.jpg'],
     ],
   },
   {
@@ -508,6 +827,7 @@ const OCCASION_DRINK_FIXTURES = [
       ['11410', 'Gin Fizz', 'Alcoholic', 'drtihp1606768397.jpg'],
       ['11403', 'Gin And Tonic', 'Alcoholic', 'k0508k1668422436.jpg'],
       ['13377', 'Sea breeze', 'Alcoholic', '7rfuks1504371562.jpg'],
+      ['17186', 'Clover Club', 'Alcoholic', 't0aja61504348715.jpg'],
     ],
   },
   {
@@ -519,6 +839,7 @@ const OCCASION_DRINK_FIXTURES = [
       ['11728', 'Martini', 'Alcoholic', '71t8581504353095.jpg'],
       ['11008', 'Manhattan', 'Alcoholic', 'yk70e31606771240.jpg'],
       ['11004', 'Whiskey Sour', 'Alcoholic', 'hbkfsh1589574990.jpg'],
+      ['11113', 'Bloody Mary', 'Alcoholic', 't6caa21582485702.jpg'],
     ],
   },
   {
@@ -530,6 +851,7 @@ const OCCASION_DRINK_FIXTURES = [
       ['17186', 'Clover Club', 'Alcoholic', 't0aja61504348715.jpg'],
       ['17180', 'Aviation', 'Alcoholic', 'trbplb1606855233.jpg'],
       ['17210', 'Bramble', 'Alcoholic', 'twtbh51630406392.jpg'],
+      ['17195', 'Bellini', 'Alcoholic', 'eaag491504367543.jpg'],
     ],
   },
   {
@@ -541,6 +863,7 @@ const OCCASION_DRINK_FIXTURES = [
       ['12162', 'Screwdriver', 'Alcoholic', '8xnyke1504352207.jpg'],
       ['178367', 'Ramos Gin Fizz', 'Alcoholic', '967t911643844053.jpg'],
       ['17195', 'Bellini', 'Alcoholic', 'eaag491504367543.jpg'],
+      ['12618', 'Orangeade', 'Non alcoholic', 'ytsxxw1441167732.jpg'],
     ],
   },
 ]
@@ -616,6 +939,15 @@ function setupHomepage({
   return { apiRequests, fetchMock }
 }
 
+function setupRecipeHomepage({ cocktails = HOMEPAGE_COCKTAILS, searchResults = {}, ...options } = {}) {
+  const indexedDrinks = Object.fromEntries(cocktails.map((drink) => [drink.strDrink, [drink]]))
+  return setupHomepage({ ...options, searchResults: { ...indexedDrinks, ...searchResults } })
+}
+
+async function openOccasions(user) {
+  await user.click(screen.getByRole('link', { name: 'Magische Anlässe' }))
+}
+
 function setupOccasionHomepage(options = {}) {
   return setupHomepage({
     cocktails: OCCASION_BASE_COCKTAILS,
@@ -678,6 +1010,12 @@ async function submitSearch(user, name) {
     name,
   )
   await user.click(screen.getByRole('button', { name: /suchen/i }))
+}
+
+async function showSearchCard(user, name) {
+  await submitSearch(user, name)
+  await screen.findByRole('heading', { level: 3, name })
+  await user.keyboard('{Escape}')
 }
 
 async function openRecipeModal(user, drinkName) {
@@ -896,21 +1234,12 @@ describe('approved homepage interactions', () => {
     ).toBeTruthy()
   })
 
-  it('[N01] makes Rezepte navigate to the cocktail inspiration section', async () => {
+  it('[N01] omits the former header link and footer', () => {
     setupHomepage()
-    const user = userEvent.setup()
     render(<App />)
-
-    const link = within(
-      screen.getByRole('navigation', { name: 'Hauptnavigation' }),
-    ).getByRole('link', { name: 'Rezepte' })
-    const target = document.getElementById('inspiration')
-
-    expect(target).not.toBeNull()
-    expect(link).toHaveAttribute('href', '#inspiration')
-    await user.click(link)
-    expect(window.location.hash).toBe('#inspiration')
-    expect(document.getElementById(window.location.hash.slice(1))).toBe(target)
+    const navigation = within(screen.getByRole('navigation', { name: 'Hauptnavigation' }))
+    expect(navigation.queryByRole('link', { name: 'Rezepte' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument()
   })
 
   it('[N02] makes Anlässe navigate to the occasion section', async () => {
@@ -921,27 +1250,30 @@ describe('approved homepage interactions', () => {
     const link = screen.getByRole('link', { name: 'Magische Anlässe' })
     const target = document.getElementById('occasions')
 
-    expect(target).not.toBeNull()
+    expect(target).toBeNull()
     expect(link).toHaveAttribute('href', '#occasions')
     await user.click(link)
-    expect(window.location.hash).toBe('#occasions')
-    expect(document.getElementById(window.location.hash.slice(1))).toBe(target)
+    expect(document.querySelector('.occasions-stage #occasions')).toBeVisible()
+    await user.click(screen.getByRole('link', { name: 'Home' }))
+    expect(screen.getByRole('link', { name: 'Magische Anlässe' })).toBeVisible()
   })
 
-  it('[H03a] initially renders six occasion cards', () => {
+  it('[H03a] initially renders six cards on the occasions screen', async () => {
     setupHomepage()
     render(<App />)
+    await openOccasions(userEvent.setup())
 
     const section = document.getElementById('occasions')
     expect(section.querySelectorAll('h3')).toHaveLength(6)
   })
 
-  it('[H03b] reveals the other four occasion cards without leaving the homepage', async () => {
+  it('[H03b] reveals the other four occasion cards without changing URL', async () => {
     setupHomepage()
     const user = userEvent.setup()
     render(<App />)
 
     const originalPath = window.location.pathname
+    await openOccasions(user)
     const section = document.getElementById('occasions')
     await user.click(
       screen.getByRole('button', { name: /alle anlässe ansehen/i }),
@@ -951,42 +1283,29 @@ describe('approved homepage interactions', () => {
     expect(window.location.pathname).toBe(originalPath)
   })
 
-  it('[H04] routes the alcohol-free promotion CTA to the alcohol-free selection', async () => {
+  it('[H04] shows five themed cards on the alcohol-free screen', async () => {
     setupHomepage()
     const user = userEvent.setup()
     render(<App />)
-
-    const link = screen.getByRole('link', { name: /jetzt entdecken/i })
-    const target = document.getElementById('non-alcoholic')
-
-    expect(target).not.toBeNull()
-    expect(link).toHaveAttribute('href', '#non-alcoholic')
-    await user.click(link)
-    expect(window.location.hash).toBe('#non-alcoholic')
-    expect(document.getElementById(window.location.hash.slice(1))).toBe(target)
+    await user.click(screen.getByRole('link', { name: 'Magie ohne Promille' }))
+    const section = screen.getByRole('region', { name: 'Magie ohne Promille' })
+    expect(within(section).getAllByRole('button')).toHaveLength(5)
   })
 
-  it('[H05] renders four API-backed inspiration drinks and the alcohol-free promotion', async () => {
+  it('[H05] excludes the former discovery and alcohol-free sections from the homepage', () => {
     setupHomepage()
     render(<App />)
-
-    const section = await screen.findByRole('region', {
-      name: 'Cocktail-Inspiration.',
-    })
-    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(
-      4,
-    )
-    expect(
-      screen.getByRole('complementary', { name: /alkoholfreie auswahl/i }),
-    ).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Cocktail-Inspiration.' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('complementary', { name: /alkoholfreie auswahl/i })).not.toBeInTheDocument()
+    expect(document.getElementById('non-alcoholic')).toBeNull()
   })
 
   it('[H06] persists a card favorite in LocalStorage', async () => {
-    setupHomepage()
+    setupRecipeHomepage()
     const user = userEvent.setup()
     const view = render(<App />)
 
-    await screen.findByRole('heading', { level: 3, name: 'Aperol Spritz' })
+    await showSearchCard(user, 'Aperol Spritz')
     const favoriteButton = getDrinkCard('Aperol Spritz').getByRole('button', {
       name: /favorit/i,
     })
@@ -996,18 +1315,18 @@ describe('approved homepage interactions', () => {
 
     view.unmount()
     render(<App />)
-    await screen.findByRole('heading', { level: 3, name: 'Aperol Spritz' })
+    await showSearchCard(user, 'Aperol Spritz')
     expect(
       getDrinkCard('Aperol Spritz').getByRole('button', { name: /favorit/i }),
     ).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('[N03] opens the saved favorites view from navigation without changing route', async () => {
-    setupHomepage()
+    setupRecipeHomepage()
     const user = userEvent.setup()
     render(<App />)
 
-    await screen.findByRole('heading', { level: 3, name: 'Aperol Spritz' })
+    await showSearchCard(user, 'Aperol Spritz')
     await user.click(
       getDrinkCard('Aperol Spritz').getByRole('button', { name: /favorit/i }),
     )
@@ -1032,10 +1351,7 @@ describe('approved homepage interactions', () => {
     setupHomepage()
     render(<App />)
 
-    await screen.findByRole('heading', {
-      level: 2,
-      name: 'Cocktail-Inspiration.',
-    })
+    expect(screen.getByRole('heading', { name: 'MIX & CHILL' })).toBeVisible()
     expect(document.getElementById('random-drink')).toBeNull()
     expect(
       screen.queryByRole('button', { name: /zufälligen drink entdecken/i }),
@@ -1044,7 +1360,7 @@ describe('approved homepage interactions', () => {
 })
 
 describe('occasion drink categorization', () => {
-  it('[OC01] loads five verified drinks for each of the ten occasions', async () => {
+  it('[OC01] loads six verified drinks for each of the ten occasions', async () => {
     expect(occasions).toHaveLength(10)
     expect(occasions.map(({ id }) => id)).toEqual(
       OCCASION_DRINK_FIXTURES.map(({ id }) => id),
@@ -1055,15 +1371,15 @@ describe('occasion drink categorization', () => {
       const drinkIds = fixture.drinks.map(([id]) => id)
 
       expect(occasion?.cocktailIds).toEqual(drinkIds)
-      expect(drinkIds).toHaveLength(5)
-      expect(new Set(drinkIds).size).toBe(5)
+      expect(drinkIds).toHaveLength(6)
+      expect(new Set(drinkIds).size).toBe(6)
     }
 
     const user = userEvent.setup()
     const { apiRequests } = setupOccasionHomepage()
     render(<App />)
 
-    await screen.findByRole('region', { name: 'Cocktail-Inspiration.' })
+    await openOccasions(user)
     expect(
       getLookupIds(apiRequests).filter((id) => ALL_OCCASION_DRINK_IDS.has(id)),
     ).toEqual([])
@@ -1083,9 +1399,7 @@ describe('occasion drink categorization', () => {
       })
 
       await waitFor(() => {
-        expect(within(results).getAllByRole('heading', { level: 3 })).toHaveLength(
-          5,
-        )
+        expect(within(results).getAllByRole('heading', { level: 3 })).toHaveLength(expectedIds.length)
       })
 
       expect(
@@ -1134,7 +1448,7 @@ describe('occasion drink categorization', () => {
     }
   })
 
-  it('[OC02] selects Geburtstag and displays only its five API drinks', async () => {
+  it('[OC02] selects Geburtstag and displays only its six API drinks', async () => {
     const birthday = OCCASION_DRINK_FIXTURES.find(
       ({ id }) => id === 'birthday',
     )
@@ -1142,7 +1456,7 @@ describe('occasion drink categorization', () => {
     const { apiRequests } = setupOccasionHomepage()
     render(<App />)
 
-    await screen.findByRole('region', { name: 'Cocktail-Inspiration.' })
+    await openOccasions(user)
     await user.click(getOccasionButton(birthday.name))
 
     const results = await screen.findByRole('region', {
@@ -1151,7 +1465,7 @@ describe('occasion drink categorization', () => {
 
     await waitFor(() => {
       expect(within(results).getAllByRole('heading', { level: 3 })).toHaveLength(
-        5,
+        6,
       )
     })
 
@@ -1172,7 +1486,7 @@ describe('occasion drink categorization', () => {
     ).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('[OC03] selects Halloween and displays a different five-drink selection', async () => {
+  it('[OC03] selects Halloween and displays a different six-drink selection', async () => {
     const halloween = OCCASION_DRINK_FIXTURES.find(
       ({ id }) => id === 'halloween',
     )
@@ -1183,7 +1497,7 @@ describe('occasion drink categorization', () => {
     const { apiRequests } = setupOccasionHomepage()
     render(<App />)
 
-    await screen.findByRole('region', { name: 'Cocktail-Inspiration.' })
+    await openOccasions(user)
     await user.click(getOccasionButton('Halloween'))
 
     const results = await screen.findByRole('region', {
@@ -1192,7 +1506,7 @@ describe('occasion drink categorization', () => {
 
     await waitFor(() => {
       expect(within(results).getAllByRole('heading', { level: 3 })).toHaveLength(
-        5,
+        6,
       )
     })
 
@@ -1226,11 +1540,11 @@ describe('occasion drink categorization', () => {
     setupOccasionHomepage({ lookupHandler })
     render(<App />)
 
-    await screen.findByRole('region', { name: 'Cocktail-Inspiration.' })
+    await openOccasions(user)
     await user.click(getOccasionButton('Geburtstag'))
-    await waitFor(() => expect(requests).toHaveLength(5))
+    await waitFor(() => expect(requests).toHaveLength(6))
 
-    const birthdayRequests = requests.slice(0, 5)
+    const birthdayRequests = requests.slice(0, 6)
     const birthdayIds = OCCASION_DRINK_FIXTURES.find(
       ({ id }) => id === 'birthday',
     ).drinks.map(([id]) => id)
@@ -1240,9 +1554,9 @@ describe('occasion drink categorization', () => {
     )
 
     await user.click(getOccasionButton('Halloween'))
-    await waitFor(() => expect(requests).toHaveLength(10))
+    await waitFor(() => expect(requests).toHaveLength(12))
 
-    const halloweenRequests = requests.slice(5)
+    const halloweenRequests = requests.slice(6)
     const halloweenIds = OCCASION_DRINK_FIXTURES.find(
       ({ id }) => id === 'halloween',
     ).drinks.map(([id]) => id)
@@ -1263,7 +1577,7 @@ describe('occasion drink categorization', () => {
     await waitFor(() => {
       expect(
         within(halloweenResults).getAllByRole('heading', { level: 3 }),
-      ).toHaveLength(5)
+      ).toHaveLength(6)
     })
 
     for (const request of birthdayRequests) {
@@ -1306,9 +1620,9 @@ describe('occasion drink categorization', () => {
     setupOccasionHomepage({ lookupHandler })
     render(<App />)
 
-    await screen.findByRole('region', { name: 'Cocktail-Inspiration.' })
+    await openOccasions(user)
     await user.click(getOccasionButton('Geburtstag'))
-    await waitFor(() => expect(requests).toHaveLength(5))
+    await waitFor(() => expect(requests).toHaveLength(6))
 
     const results = screen.getByRole('region', {
       name: 'Drinks für Geburtstag',
@@ -1326,7 +1640,7 @@ describe('occasion drink categorization', () => {
     await waitFor(() => {
       expect(results).toHaveAttribute('aria-busy', 'false')
       expect(within(results).getAllByRole('heading', { level: 3 })).toHaveLength(
-        5,
+        6,
       )
     })
   })
@@ -1342,7 +1656,7 @@ describe('occasion drink categorization', () => {
     setupOccasionHomepage({ lookupResults })
     render(<App />)
 
-    await screen.findByRole('region', { name: 'Cocktail-Inspiration.' })
+    await openOccasions(user)
     await user.click(getOccasionButton('Geburtstag'))
 
     const results = await screen.findByRole('region', {
@@ -1364,7 +1678,7 @@ describe('occasion drink categorization', () => {
     setupOccasionHomepage({ lookupHandler })
     render(<App />)
 
-    await screen.findByRole('region', { name: 'Cocktail-Inspiration.' })
+    await openOccasions(user)
     await user.click(getOccasionButton('Geburtstag'))
 
     const results = await screen.findByRole('region', {
@@ -1384,7 +1698,7 @@ describe('occasion drink categorization', () => {
     const { apiRequests } = setupOccasionHomepage()
     render(<App />)
 
-    await screen.findByRole('region', { name: 'Cocktail-Inspiration.' })
+    await openOccasions(user)
     await user.click(getOccasionButton('Geburtstag'))
 
     await screen.findByRole('region', { name: 'Drinks für Geburtstag' })
@@ -1393,7 +1707,7 @@ describe('occasion drink categorization', () => {
         within(getOccasionResultsRegion('Geburtstag')).getAllByRole('heading', {
           level: 3,
         }),
-      ).toHaveLength(5)
+      ).toHaveLength(6)
     })
 
     await user.click(
@@ -1412,12 +1726,12 @@ describe('occasion drink categorization', () => {
     )
   })
 
-  it('[OC09] resets the selected occasion and restores the default homepage', async () => {
+  it('[OC09] resets the selected occasion and keeps the occasions grid', async () => {
     const user = userEvent.setup()
     setupOccasionHomepage()
     render(<App />)
 
-    await screen.findByRole('region', { name: 'Cocktail-Inspiration.' })
+    await openOccasions(user)
     const originalPath = window.location.pathname
     await user.click(getOccasionButton('Geburtstag'))
     await screen.findByRole('region', { name: 'Drinks für Geburtstag' })
@@ -1436,14 +1750,10 @@ describe('occasion drink categorization', () => {
       'false',
     )
     expect(window.location.pathname).toBe(originalPath)
-    expect(
-      within(
-        screen.getByRole('region', { name: 'Cocktail-Inspiration.' }),
-      ).getAllByRole('heading', { level: 3 }),
-    ).toHaveLength(4)
+    expect(within(document.getElementById('occasions')).getAllByRole('heading', { level: 3 })).toHaveLength(6)
   })
 
-  it('[OC10] displays exactly five verified non-alcoholic drinks for Kindergeburtstag', async () => {
+  it('[OC10] displays exactly six verified non-alcoholic drinks for Kindergeburtstag', async () => {
     const childrenBirthday = OCCASION_DRINK_FIXTURES.find(
       ({ id }) => id === 'children-birthday',
     )
@@ -1451,7 +1761,7 @@ describe('occasion drink categorization', () => {
     const { apiRequests } = setupOccasionHomepage()
     render(<App />)
 
-    await screen.findByRole('region', { name: 'Cocktail-Inspiration.' })
+    await openOccasions(user)
     await selectOccasion(user, 'Kindergeburtstag')
 
     const results = await screen.findByRole('region', {
@@ -1460,7 +1770,7 @@ describe('occasion drink categorization', () => {
 
     await waitFor(() => {
       expect(within(results).getAllByRole('heading', { level: 3 })).toHaveLength(
-        5,
+        6,
       )
     })
 
@@ -1471,35 +1781,22 @@ describe('occasion drink categorization', () => {
     ).toBe(true)
     expect(
       within(results).getAllByText('Alkoholfrei'),
-    ).toHaveLength(5)
+    ).toHaveLength(6)
     expect(within(results).queryByText('Alkoholhaltig')).not.toBeInTheDocument()
     expect(getLookupIds(apiRequests)).toEqual(
       childrenBirthday.drinks.map(([id]) => id),
     )
   })
 
-  it('[OC11] leaves the homepage composition unchanged before an occasion is selected', async () => {
+  it('[OC11] shows no duplicate occasion grid or results on the homepage', async () => {
     setupOccasionHomepage()
     render(<App />)
-
-    const inspiration = await screen.findByRole('region', {
-      name: 'Cocktail-Inspiration.',
-    })
-    const occasionSection = document.getElementById('occasions')
-
-    expect(occasionSection.querySelectorAll('h3')).toHaveLength(6)
-    expect(occasionSection.querySelectorAll('[aria-pressed="true"]')).toHaveLength(
-      0,
-    )
-    expect(
-      screen.queryByRole('region', { name: /drinks für/i }),
-    ).not.toBeInTheDocument()
-    expect(within(inspiration).getAllByRole('heading', { level: 3 })).toHaveLength(
-      4,
-    )
-    expect(
-      screen.getByRole('complementary', { name: /alkoholfreie auswahl/i }),
-    ).toBeInTheDocument()
+    expect(document.getElementById('occasions')).toBeNull()
+    await openOccasions(userEvent.setup())
+    const section = document.getElementById('occasions')
+    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(6)
+    expect(section.querySelectorAll('[aria-pressed="true"]')).toHaveLength(0)
+    expect(screen.queryByRole('region', { name: /drinks für/i })).not.toBeInTheDocument()
   })
 })
 
@@ -1569,24 +1866,13 @@ describe('alcohol status on drink cards', () => {
     expect(card.queryByText(/Alkoholhaltig|Alkoholfrei/i)).not.toBeInTheDocument()
   })
 
-  it('[H09d] does not infer status from a category filter or category field', async () => {
-    setupHomepage({
-      cocktails: [
-        createDrink('11000', 'Mojito'),
-        createDrink('11007', 'Margarita', {
-          strCategory: 'Cocktail',
-        }),
-      ],
-      lookupHandler: () => new Promise(() => {}),
-    })
+  it('[H09d] does not infer alcohol status from a category field', async () => {
+    const margarita = createDrink('11007', 'Margarita', { strCategory: 'Cocktail' })
+    setupHomepage({ searchResults: { Margarita: [margarita] } })
+    const user = userEvent.setup()
     render(<App />)
-
-    await screen.findByRole('heading', { level: 3, name: 'Margarita' })
-    const card = getDrinkCard('Margarita')
-
-    expect(
-      card.queryByText(/Alkoholhaltig|Alkoholfrei/i),
-    ).not.toBeInTheDocument()
+    await showSearchCard(user, 'Margarita')
+    expect(getDrinkCard('Margarita').queryByText(/Alkoholhaltig|Alkoholfrei/i)).not.toBeInTheDocument()
   })
 
   it('[H09e] preserves a delivered collection status without inventing one', async () => {
@@ -1604,29 +1890,20 @@ describe('alcohol status on drink cards', () => {
     expect(drink.alcoholicStatus).toBe('Alcoholic')
   })
 
-  it('[H09f] enriches only visible summary cards by ID when reference-required status is absent', async () => {
-    const margarita = createDrink('11007', 'Margarita', {
-      strAlcoholic: 'Alcoholic',
-    })
+  it('[H09f] looks up status from recipe details only when requested', async () => {
+    const summary = createDrink('11007', 'Margarita')
+    const details = createDrink('11007', 'Margarita', { strAlcoholic: 'Alcoholic' })
     const { apiRequests } = setupHomepage({
-      cocktails: [
-        createDrink('11000', 'Mojito'),
-        createDrink('11007', 'Margarita'),
-      ],
-      lookupResults: { '11007': margarita },
+      searchResults: { Margarita: [summary] },
+      lookupResults: { '11007': details },
     })
+    const user = userEvent.setup()
     render(<App />)
-
-    expect(await screen.findByText('Alkoholhaltig')).toBeInTheDocument()
-    expect(
-      getDrinkCard('Margarita').getByText('Alkoholhaltig'),
-    ).toBeInTheDocument()
-
-    const lookupRequests = apiRequests.filter(({ url }) =>
-      url.pathname.endsWith('/lookup.php'),
-    )
-    expect(lookupRequests).toHaveLength(1)
-    expect(lookupRequests[0].url.searchParams.get('i')).toBe('11007')
+    await showSearchCard(user, 'Margarita')
+    expect(getLookupIds(apiRequests)).toEqual([])
+    const dialog = await openRecipeModal(user, 'Margarita')
+    expect(await within(dialog).findByText('Alkoholhaltig')).toBeInTheDocument()
+    expect(getLookupIds(apiRequests)).toEqual(['11007'])
   })
 })
 
@@ -1681,7 +1958,7 @@ describe('recipe modal', () => {
   })
 
   it('[M01] opens from an alcoholic drink card', async () => {
-    setupHomepage({
+    setupRecipeHomepage({
       cocktails: [
         createDrink('11000', 'Mojito'),
         createDrink('11007', 'Margarita'),
@@ -1691,7 +1968,7 @@ describe('recipe modal', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await screen.findByRole('heading', { level: 3, name: 'Margarita' })
+    await showSearchCard(user, 'Margarita')
     const dialog = await openRecipeModal(user, 'Margarita')
 
     expect(
@@ -1705,7 +1982,7 @@ describe('recipe modal', () => {
       strIngredient1: 'Orange juice',
       strMeasure1: '2 oz',
     })
-    setupHomepage({
+    setupRecipeHomepage({
       cocktails: [
         createDrink('11000', 'Mojito'),
         createDrink('11007', 'Margarita'),
@@ -1724,7 +2001,7 @@ describe('recipe modal', () => {
   })
 
   it('[M04] pairs each ingredient with its corresponding API measure', async () => {
-    setupHomepage({
+    setupRecipeHomepage({
       cocktails: [
         createDrink('11000', 'Mojito'),
         createDrink('11007', 'Margarita'),
@@ -1734,7 +2011,7 @@ describe('recipe modal', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await screen.findByRole('heading', { level: 3, name: 'Margarita' })
+    await showSearchCard(user, 'Margarita')
     const dialog = await openRecipeModal(user, 'Margarita')
 
     expect(
@@ -1749,7 +2026,7 @@ describe('recipe modal', () => {
     const fallbackDetails = createDrink('11007', 'Margarita', {
       strInstructions: 'Combine ingredients and shake.',
     })
-    setupHomepage({
+    setupRecipeHomepage({
       cocktails: [
         createDrink('11000', 'Mojito'),
         createDrink('11007', 'Margarita'),
@@ -1759,7 +2036,7 @@ describe('recipe modal', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await screen.findByRole('heading', { level: 3, name: 'Margarita' })
+    await showSearchCard(user, 'Margarita')
     const dialog = await openRecipeModal(user, 'Margarita')
 
     expect(
@@ -1769,7 +2046,7 @@ describe('recipe modal', () => {
 
   it('[M06] omits unavailable description, garnish, and recipe fields', async () => {
     const sparseDetails = createDrink('11007', 'Margarita')
-    setupHomepage({
+    setupRecipeHomepage({
       cocktails: [
         createDrink('11000', 'Mojito'),
         createDrink('11007', 'Margarita'),
@@ -1779,7 +2056,7 @@ describe('recipe modal', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await screen.findByRole('heading', { level: 3, name: 'Margarita' })
+    await showSearchCard(user, 'Margarita')
     const dialog = await openRecipeModal(user, 'Margarita')
 
     expect(within(dialog).queryByText(/garnitur|beschreibung/i))
@@ -1789,7 +2066,7 @@ describe('recipe modal', () => {
   })
 
   it('[M07] displays the API category only when present', async () => {
-    setupHomepage({
+    setupRecipeHomepage({
       cocktails: [
         createDrink('11000', 'Mojito'),
         createDrink('11007', 'Margarita'),
@@ -1799,13 +2076,13 @@ describe('recipe modal', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await screen.findByRole('heading', { level: 3, name: 'Margarita' })
+    await showSearchCard(user, 'Margarita')
     const dialog = await openRecipeModal(user, 'Margarita')
     expect(within(dialog).getByText('Ordinary Drink')).toBeInTheDocument()
   })
 
   it('[M08] does not invent a category when the API field is missing', async () => {
-    setupHomepage({
+    setupRecipeHomepage({
       cocktails: [
         createDrink('11000', 'Mojito'),
         createDrink('11007', 'Margarita'),
@@ -1815,7 +2092,7 @@ describe('recipe modal', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await screen.findByRole('heading', { level: 3, name: 'Margarita' })
+    await showSearchCard(user, 'Margarita')
     const dialog = await openRecipeModal(user, 'Margarita')
 
     expect(within(dialog).queryByText('Cocktail')).not.toBeInTheDocument()
@@ -1826,7 +2103,7 @@ describe('recipe modal', () => {
 
   it('[M09] shows a loading state while recipe details are pending', async () => {
     const deferred = createDeferred()
-    setupHomepage({
+    setupRecipeHomepage({
       cocktails: [
         createDrink('11000', 'Mojito'),
         createDrink('11007', 'Margarita'),
@@ -1836,7 +2113,7 @@ describe('recipe modal', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await screen.findByRole('heading', { level: 3, name: 'Margarita' })
+    await showSearchCard(user, 'Margarita')
     const dialog = await openRecipeModal(user, 'Margarita')
     expect(within(dialog).getByRole('status')).toBeInTheDocument()
 
@@ -1848,7 +2125,7 @@ describe('recipe modal', () => {
 
   it('[M10] shows an error and retries the failed details request', async () => {
     let requestCount = 0
-    setupHomepage({
+    setupRecipeHomepage({
       cocktails: [
         createDrink('11000', 'Mojito'),
         createDrink('11007', 'Margarita'),
@@ -1863,7 +2140,7 @@ describe('recipe modal', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await screen.findByRole('heading', { level: 3, name: 'Margarita' })
+    await showSearchCard(user, 'Margarita')
     const dialog = await openRecipeModal(user, 'Margarita')
     expect(await within(dialog).findByRole('alert')).toBeInTheDocument()
     await user.click(
@@ -1877,7 +2154,7 @@ describe('recipe modal', () => {
   })
 
   it('[M11] shows an empty state when the requested recipe has no details', async () => {
-    setupHomepage({
+    setupRecipeHomepage({
       cocktails: [
         createDrink('11000', 'Mojito'),
         createDrink('11007', 'Margarita'),
@@ -1887,7 +2164,7 @@ describe('recipe modal', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await screen.findByRole('heading', { level: 3, name: 'Margarita' })
+    await showSearchCard(user, 'Margarita')
     const dialog = await openRecipeModal(user, 'Margarita')
 
     expect(within(dialog).getByRole('status')).toHaveTextContent(
@@ -1896,7 +2173,7 @@ describe('recipe modal', () => {
   })
 
   it('[M12] closes on Escape and with the close button', async () => {
-    setupHomepage({
+    setupRecipeHomepage({
       cocktails: [
         createDrink('11000', 'Mojito'),
         createDrink('11007', 'Margarita'),
@@ -1906,7 +2183,7 @@ describe('recipe modal', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await screen.findByRole('heading', { level: 3, name: 'Margarita' })
+    await showSearchCard(user, 'Margarita')
     let dialog = await openRecipeModal(user, 'Margarita')
     await user.keyboard('{Escape}')
     await waitFor(() =>
@@ -1922,7 +2199,7 @@ describe('recipe modal', () => {
   })
 
   it('[M13] moves focus into the modal, traps it, and returns it to the card action', async () => {
-    setupHomepage({
+    setupRecipeHomepage({
       cocktails: [
         createDrink('11000', 'Mojito'),
         createDrink('11007', 'Margarita'),
@@ -1932,7 +2209,7 @@ describe('recipe modal', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await screen.findByRole('heading', { level: 3, name: 'Margarita' })
+    await showSearchCard(user, 'Margarita')
     const card = getDrinkCard('Margarita')
     const trigger = card.getByRole('button', { name: /rezept|details/i })
     await user.click(trigger)
@@ -1949,7 +2226,7 @@ describe('recipe modal', () => {
 
   it('[M14] locks background scrolling and restores the previous overflow value', async () => {
     document.body.style.overflow = 'scroll'
-    setupHomepage({
+    setupRecipeHomepage({
       cocktails: [
         createDrink('11000', 'Mojito'),
         createDrink('11007', 'Margarita'),
@@ -1959,7 +2236,7 @@ describe('recipe modal', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await screen.findByRole('heading', { level: 3, name: 'Margarita' })
+    await showSearchCard(user, 'Margarita')
     const dialog = await openRecipeModal(user, 'Margarita')
     expect(document.body.style.overflow).toBe('hidden')
     await user.click(
@@ -1969,7 +2246,7 @@ describe('recipe modal', () => {
   })
 
   it('[M15] keeps modal favorites synchronized with the card and saved view', async () => {
-    setupHomepage({
+    setupRecipeHomepage({
       cocktails: [
         createDrink('11000', 'Mojito'),
         createDrink('11007', 'Margarita'),
@@ -1979,7 +2256,7 @@ describe('recipe modal', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await screen.findByRole('heading', { level: 3, name: 'Margarita' })
+    await showSearchCard(user, 'Margarita')
     const card = getDrinkCard('Margarita')
     await openRecipeModal(user, 'Margarita')
     let dialog = screen.getByRole('dialog', { name: /margarita/i })
@@ -2007,7 +2284,7 @@ describe('recipe modal', () => {
       strAlcoholic: 'Alcoholic',
       strInstructions: 'FRESH_RECIPE_B',
     })
-    setupHomepage({
+    setupRecipeHomepage({
       cocktails: [],
       nonAlcoholicDrinks: [],
       searchResults: { 'Margarita Daiquiri': [detailsA, detailsB] },
@@ -2062,7 +2339,7 @@ describe('recipe modal', () => {
   })
 
   it('[F01] transitions from favorites to one recipe modal and restores focus', async () => {
-    setupHomepage({
+    setupRecipeHomepage({
       cocktails: [
         createDrink('11000', 'Mojito'),
         createDrink('11007', 'Margarita'),
@@ -2072,7 +2349,7 @@ describe('recipe modal', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await screen.findByRole('heading', { level: 3, name: 'Margarita' })
+    await showSearchCard(user, 'Margarita')
     const favoritesTrigger = within(
       screen.getByRole('navigation', { name: 'Hauptnavigation' }),
     ).getByRole('button', { name: 'Favoriten', exact: true })
@@ -2099,8 +2376,8 @@ describe('recipe modal', () => {
     )
     expect(favoritesTrigger).toHaveFocus()
     expect(screen.queryAllByRole('dialog')).toHaveLength(0)
-    expect(document.getElementById('occasions')).toBeInTheDocument()
-    expect(document.getElementById('inspiration')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Magische Anlässe' })).toBeVisible()
+    expect(document.getElementById('occasions')).toBeNull()
   })
 })
 

@@ -486,3 +486,17 @@ Ein erfolgreicher Test, Lint oder Build beweist nicht, dass das Design
 korrekt umgesetzt wurde. Falls eine erforderliche funktionale oder visuelle
 Prüfung nicht möglich ist oder fehlschlägt, darf die Aufgabe nicht als
 vollständig abgeschlossen gemeldet werden.
+
+## Ressourcenschonendes Arbeiten
+
+- Arbeite zielgerichtet und tokensparend.
+- Durchsuche oder lies die Verzeichnisse `node_modules/`, `dist/`, `build/` und `.git/` nicht.
+- Lies `package.json` und Lock-Dateien nur, wenn dies für die konkrete Aufgabe erforderlich ist.
+- Lies und bearbeite ausschließlich Dateien, die ausdrücklich genannt wurden oder unmittelbar mit der aktuellen Aufgabe zusammenhängen.
+- Vermeide vollständige Projektanalysen und wiederholtes Einlesen bereits bekannter Dateien.
+- Führe bei kleinen Textänderungen oder rein visuellen CSS-Anpassungen nicht automatisch `npm run build`, `npm test` oder vollständige Test-Suites aus.
+- Führe bei funktionalen Änderungen gezielte, relevante Tests durch. Beachte dabei die bestehenden TDD-Regeln.
+- Verwende nur die für die aktuelle Aufgabe relevanten Skills.
+- Vermeide unnötiges Refactoring und Änderungen außerhalb des Aufgabenbereichs.
+- Halte Rückfragen, Pläne und Abschlussberichte kurz und präzise.
+- Führe umfassende Prüfungen nur bei Bedarf oder auf ausdrückliche Anweisung durch.

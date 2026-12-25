@@ -1,16 +1,18 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { classifyAlcoholStatus } from './alcoholStatus.js'
+import { localizeIngredientMeasure, localizeIngredientName } from './recipeLocalization.js'
+import CocktailImage from './CocktailImage.jsx'
 
-export function SiteHeader({ onFavoritesClick, onSearchClick }) {
+export function SiteHeader({ onFavoritesClick, onSearchClick, onNavigate }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   return <header className="magic-header" role="banner">
-    <a className="magic-brand" href="#main">
+    <a className="magic-brand" href="#main" onClick={onNavigate}>
       <svg viewBox="0 0 36 36" aria-hidden="true">
       <path d="M5 7h26L18 20 5 7ZM18 20v9m-7 0h14" />
       </svg>MIX &amp; CHILL</a>
     <button className="magic-menu-toggle" type="button" aria-expanded={isMenuOpen} aria-controls="magic-navigation" onClick={() => setIsMenuOpen(!isMenuOpen)}>Menü</button>
     <nav id="magic-navigation" className={isMenuOpen ? 'is-open' : ''} aria-label="Hauptnavigation">
-      <a href="#main" aria-current="page">Home</a>
-      <a href="#inspiration">Rezepte</a>
+      <a href="#main" aria-current="page" onClick={onNavigate}>Home</a>
       <button type="button" onClick={(event) => onFavoritesClick(event.currentTarget)}>Favoriten</button>
       <span>Über das Projekt</span>
     </nav>
@@ -37,9 +39,10 @@ const magicCards = [
   { title: 'Magie ohne Promille', description: 'Alkoholfreie Drinks – aber ebenso zauberhaft.', illustration: 'leaf', frame: 'level', href: '#non-alcoholic' },
 ]
 
-function MagicFrame({ direction }) {
+const levelFramePath = 'M48 9 L422 9 Q425 23 437 27 Q441 39 460 43 L460 158 Q444 161 438 174 Q425 178 421 191 L48 191 Q44 178 31 174 Q27 161 10 158 L10 43 Q28 39 32 27 Q44 23 48 9 Z'
+
+export function MagicFrame({ direction, panelColor }) {
   const id = useId()
-  const levelPath = 'M48 9 L422 9 Q425 23 437 27 Q441 39 460 43 L460 158 Q444 161 438 174 Q425 178 421 191 L48 191 Q44 178 31 174 Q27 161 10 158 L10 43 Q28 39 32 27 Q44 23 48 9 Z'
   const upperPath = 'M48 9 L422 9 Q426 23 438 27 Q442 39 460 43 L460 158 Q443 161 439 174 Q426 178 422 191 L48 191 Q44 178 31 174 Q27 161 10 158 L10 43 Q28 39 32 27 Q44 23 48 9 Z'
   return (
     <svg className="magic-frame" viewBox="0 0 470 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -60,16 +63,16 @@ function MagicFrame({ direction }) {
       </defs>
       <g transform={direction === 'right' ? 'translate(470 0) scale(-1 1)' : undefined}>
         <g className="magic-frame__perspective">
-          <path d={upperPath} fill={'url(#' + id + '-panel)'} stroke="#291809" strokeWidth="10" />
+          <path d={upperPath} fill={panelColor ?? 'url(#' + id + '-panel)'} stroke="#291809" strokeWidth="10" />
           <path d={upperPath} fill="none" stroke={'url(#' + id + '-gold)'} strokeWidth="6" strokeOpacity=".85" />
           <path d={upperPath} fill="none" stroke="#503014" strokeWidth="2.2" />
           <path d={upperPath} transform="translate(6 5) scale(.974 .95)" fill="none" stroke="#e9c185" strokeWidth=".85" strokeOpacity=".78" />
         </g>
         <g className="magic-frame__level">
-          <path d={levelPath} fill={'url(#' + id + '-panel)'} stroke="#291809" strokeWidth="10" />
-          <path d={levelPath} fill="none" stroke={'url(#' + id + '-gold)'} strokeWidth="6" strokeOpacity=".85" />
-          <path d={levelPath} fill="none" stroke="#503014" strokeWidth="2.2" />
-          <path d={levelPath} transform="translate(6 5) scale(.974 .95)" fill="none" stroke="#e9c185" strokeWidth=".85" strokeOpacity=".78" />
+          <path d={levelFramePath} fill={panelColor ?? 'url(#' + id + '-panel)'} stroke="#291809" strokeWidth="10" />
+          <path d={levelFramePath} fill="none" stroke={'url(#' + id + '-gold)'} strokeWidth="6" strokeOpacity=".85" />
+          <path d={levelFramePath} fill="none" stroke="#503014" strokeWidth="2.2" />
+          <path d={levelFramePath} transform="translate(6 5) scale(.974 .95)" fill="none" stroke="#e9c185" strokeWidth=".85" strokeOpacity=".78" />
         </g>
       </g>
     </svg>
@@ -117,19 +120,25 @@ function MagicIllustration({ type }) {
   )
 }
 
-export function HeroSection() {
+export function AlchemyOrnament() {
+  return (
+    <div className="magic-ornament" aria-hidden="true">
+      <span />
+      <svg viewBox="0 0 48 48">
+        <path d="M24 3 3 43h42ZM24 3v40" />
+        <circle cx="24" cy="30" r="12" />
+      </svg>
+      <span />
+    </div>
+  )
+}
+
+export function HeroSection({ onQuizStart, onCollectionOpen }) {
   return (
     <section className="magic-hero" aria-labelledby="hero-title">
       <div className="magic-title">
         <h1 id="hero-title">MIX &amp; CHILL</h1>
-        <div className="magic-ornament" aria-hidden="true">
-          <span />
-          <svg viewBox="0 0 48 48">
-            <path d="M24 3 3 43h42ZM24 3v40" />
-            <circle cx="24" cy="30" r="12" />
-          </svg>
-          <span />
-        </div>
+        <AlchemyOrnament />
         <p>Der magische Cocktail-Guide</p>
       </div>
       <div className="magic-scene" aria-hidden="true" />
@@ -141,10 +150,11 @@ export function HeroSection() {
             <div className="magic-card__copy">
               <h2>{title}</h2>
               <p>{description}</p>
-              {!href && <small>Bald verfügbar</small>}
+              {!href && frame !== 'left' && <small>Bald verfügbar</small>}
             </div>
+            {frame === 'left' && <button className="magic-card__link magic-quiz-trigger" type="button" onClick={onQuizStart} aria-label={title}><span aria-hidden="true">&#8594;</span></button>}
             {href && (
-              <a className="magic-card__link" href={href} aria-label={title}>
+              <a className="magic-card__link" href={href} aria-label={title} onClick={onCollectionOpen}>
                 <span aria-hidden="true">→</span>
               </a>
             )}
@@ -201,26 +211,104 @@ export function SearchDialog({ query, onQueryChange, onSearch, onClose, children
       </div>
 }
 
+const portalApertures = [
+  ['18%', '9%'],
+  ['17%', '12%'],
+  ['14%', '14%'],
+  ['12%', '17%'],
+  ['9%', '19%'],
+]
+
+const portalMagicColors = [
+  '#ff9cb0', '#6ee6df', '#ff9136', '#ff645c', '#a8d7ff',
+  '#c6a0ff', '#a6ed91', '#86acff', '#ff7eb8', '#ffd37e',
+]
+
 export function OccasionSection({
   occasions,
   selectedOccasionId,
   onSelectOccasion,
+  framed,
+  sectionId = 'occasions',
+  title = 'Die Alchemie des Augenblicks',
+  eyebrow = 'BESONDERE AUGENBLICKE',
+  intro,
 }) {
+  const frameClip = useId()
+  const extraPortalsId = useId()
+  const arched = sectionId === 'occasions'
+  const hasLevelFrame = framed && !arched
+  const cardVariant = arched ? ' occasion-card--arched' : hasLevelFrame ? ' occasion-card--framed' : ''
   const [showAll, setShowAll] = useState(false)
-  const visibleOccasions = showAll ? occasions : occasions.slice(0, 6)
+  const visibleOccasions = arched || showAll ? occasions : occasions.slice(0, 6)
+  const hiddenSelection = arched && !showAll
+    ? occasions.slice(5).find((occasion) => occasion.id === selectedOccasionId)
+    : undefined
+
+  const cards = visibleOccasions.map((occasion, index) => (
+    <button
+      className={'occasion-card' + cardVariant}
+      style={arched
+        ? {
+            '--portal-position': `${(index % 5) * 25}% ${index < 5 ? 0 : 100}%`,
+            '--portal-left': portalApertures[index % 5][0],
+            '--portal-right': portalApertures[index % 5][1],
+            '--portal-top': index < 5 ? '21.5%' : '17.5%',
+            '--portal-bottom': index < 5 ? '19%' : '24%',
+            '--portal-magic': portalMagicColors[index],
+          }
+        : hasLevelFrame ? { '--occasion-frame-clip': 'url(#' + frameClip + ')' } : undefined}
+      key={occasion.id}
+      type="button"
+      aria-label={occasion.name}
+      aria-pressed={selectedOccasionId === occasion.id}
+      onClick={() => onSelectOccasion(occasion.id)}
+    >
+      {arched ? (
+        <div className="occasion-card__art" aria-hidden="true">
+          <div className="occasion-card__portal-opening">
+            <div className="occasion-card__portal-world" />
+            <div className="occasion-card__portal-magic" />
+          </div>
+        </div>
+      ) : (
+        <div className="occasion-card__art">
+          <img
+            className="occasion-card__image"
+            src={(framed && occasion.featuredImage?.src) || occasion.image}
+            alt={(framed && occasion.featuredImage?.alt) || occasion.imageAlt}
+            width="1200"
+            height="720"
+            loading="lazy"
+          />
+          <div className="occasion-card__scrim" aria-hidden="true" />
+        </div>
+      )}
+      {hasLevelFrame && <MagicFrame direction="level" panelColor="none" />}
+      <h3>{arched ? <span>{occasion.name}</span> : occasion.name}</h3>
+      {hasLevelFrame && <span className="occasion-card__arrow" aria-hidden="true">&rarr;</span>}
+    </button>
+  ))
 
   return (
     <section
       className="occasion-section page-section"
-      id="occasions"
-      aria-labelledby="occasions-title"
+      id={sectionId}
+      aria-labelledby={sectionId + '-title'}
     >
       <div className="section-heading">
         <div>
-          <p className="section-heading__overline">Dein Anlass</p>
-          <h2 id="occasions-title">Momente, die gefeiert werden.</h2>
+          <p className="section-heading__overline">{eyebrow}</p>
+          <h2 id={sectionId + '-title'}>{title}</h2>
+          {sectionId === 'occasions' && <AlchemyOrnament />}
+          {sectionId === 'non-alcoholic' && (
+            <span className="botanical-ornament" aria-hidden="true"><span /></span>
+          )}
+          {intro && (
+            <p className="occasion-intro">{intro}</p>
+          )}
         </div>
-        {!showAll && occasions.length > 6 && (
+        {!arched && !showAll && occasions.length > 6 && (
           <button
             className="section-heading__action"
             type="button"
@@ -234,67 +322,89 @@ export function OccasionSection({
         )}
       </div>
 
-      <div className="occasion-grid" id="occasion-grid">
-        {visibleOccasions.map((occasion) => (
-          <button
-            className="occasion-card"
-            key={occasion.id}
-            type="button"
-            aria-label={occasion.name}
-            aria-pressed={selectedOccasionId === occasion.id}
-            onClick={() => onSelectOccasion(occasion.id)}
-          >
-            <img
-              className="occasion-card__image"
-              src={occasion.image}
-              alt={occasion.imageAlt}
-              width="1200"
-              height="720"
-              loading="lazy"
-            />
-            <div className="occasion-card__scrim" aria-hidden="true" />
-            <h3>{occasion.name}</h3>
-          </button>
-        ))}
-      </div>
+      {hasLevelFrame && (
+        <svg className="occasion-frame-defs" width="0" height="0" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id={frameClip} clipPathUnits="objectBoundingBox">
+              <path d={levelFramePath} transform="scale(.00212766 .005)" />
+            </clipPath>
+          </defs>
+        </svg>
+      )}
+      {arched ? (
+        <div className="portal-gallery">
+          <div className="occasion-grid" id="occasion-grid">{cards.slice(0, 5)}</div>
+          {cards.length > 5 && (
+            <>
+              <div className="portal-gallery__extra" id={extraPortalsId} hidden={!showAll}>
+                <div className="occasion-grid">{cards.slice(5)}</div>
+              </div>
+              <div className="portal-gallery__disclosure">
+                <button
+                  className="portal-gallery__toggle"
+                  type="button"
+                  aria-expanded={showAll}
+                  aria-controls={extraPortalsId}
+                  aria-describedby={hiddenSelection ? extraPortalsId + '-selection' : undefined}
+                  onClick={() => setShowAll(!showAll)}
+                >
+                  <span className="portal-gallery__toggle-label">
+                    {showAll ? 'Weniger Portale anzeigen' : 'Weitere Portale entdecken'}
+                    <span className="portal-gallery__chevron" aria-hidden="true" />
+                  </span>
+                </button>
+                {hiddenSelection && (
+                  <p className="portal-gallery__selection" id={extraPortalsId + '-selection'}>
+                    Ausgewählt: {hiddenSelection.name}
+                  </p>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      ) : (
+        <div className="occasion-grid" id="occasion-grid">{cards}</div>
+      )}
     </section>
   )
 }
 
 export function DrinkCard({
   drink,
+  variant,
   isFavorite = false,
   onToggleFavorite,
   onOpenRecipe,
 }) {
+  const isElixir = variant === 'elixir'
+  const classifiedAlcoholStatus = classifyAlcoholStatus(drink.alcoholicStatus)
   const alcoholStatusLabel =
-    drink.alcoholicStatus === 'Alcoholic'
+    classifiedAlcoholStatus === 'Alcoholic'
       ? 'Alkoholhaltig'
-      : drink.alcoholicStatus === 'Non alcoholic'
+      : classifiedAlcoholStatus === 'Non alcoholic'
         ? 'Alkoholfrei'
         : null
 
   return (
-    <article className="drink-card">
+    <article className={isElixir ? 'drink-card drink-card--elixir' : 'drink-card'}>
       <div className="drink-card__image-frame">
-        {drink.imageUrl ? (
-          <img
-            className="drink-card__image"
-            src={drink.imageUrl}
-            alt=""
-            width="500"
-            height="500"
-            loading="lazy"
-          />
-        ) : (
-          <div
-            className="drink-card__image-fallback"
-            role="img"
-            aria-label={`Für ${drink.name} ist kein Bild verfügbar`}
-          >
-            Bild nicht verfügbar
-          </div>
-        )}
+        <CocktailImage
+          drink={drink}
+          className="drink-card__image"
+          alt=""
+          width="500"
+          height="500"
+          loading="lazy"
+          fallback={
+            <div
+              className="drink-card__image-fallback"
+              role="img"
+              aria-label={`Für ${drink.name} ist kein Bild verfügbar`}
+            >
+              Bild nicht verfügbar
+            </div>
+          }
+        />
         <button
           className="drink-card__favorite"
           type="button"
@@ -324,7 +434,8 @@ export function DrinkCard({
             type="button"
             onClick={(event) => onOpenRecipe(drink, event.currentTarget)}
           >
-            Rezept ansehen
+            {isElixir ? 'Rezept entdecken' : 'Rezept ansehen'}
+            {isElixir && <span className="drink-card__recipe-arrow" aria-hidden="true" />}
           </button>
         )}
       </div>
@@ -340,17 +451,14 @@ export function NonAlcoholicPromotion({ drink, status }) {
       aria-busy={status === 'loading'}
     >
       <div className="nonalcoholic-promotion__visual">
-        {drink?.imageUrl ? (
-          <img
-            src={drink.imageUrl}
-            alt=""
-            width="500"
-            height="500"
-            loading="lazy"
-          />
-        ) : (
-          <div className="nonalcoholic-promotion__fallback" aria-hidden="true" />
-        )}
+        <CocktailImage
+          drink={drink}
+          alt=""
+          width="500"
+          height="500"
+          loading="lazy"
+          fallback={<div className="nonalcoholic-promotion__fallback" aria-hidden="true" />}
+        />
       </div>
       <div className="nonalcoholic-promotion__content">
         <p className="section-heading__overline">Ohne Alkohol</p>
@@ -477,14 +585,18 @@ export function FavoritesDialog({
           <ul className="favorites-dialog__list">
             {favorites.map((drink) => (
               <li className="favorites-dialog__item" key={drink.id}>
-                {drink.imageUrl ? (
-                  <img src={drink.imageUrl} alt="" width="56" height="56" />
-                ) : (
-                  <span
-                    className="favorites-dialog__image-fallback"
-                    aria-hidden="true"
-                  />
-                )}
+                <CocktailImage
+                  drink={drink}
+                  alt=""
+                  width="56"
+                  height="56"
+                  fallback={
+                    <span
+                      className="favorites-dialog__image-fallback"
+                      aria-hidden="true"
+                    />
+                  }
+                />
                 <div>
                   <h3>{drink.name}</h3>
                   <button
@@ -523,10 +635,11 @@ export function RecipeDialog({
 }) {
   const closeButtonRef = useRef(null)
   const displayedDrink = recipe ?? drink
+  const classifiedAlcoholStatus = classifyAlcoholStatus(displayedDrink.alcoholicStatus)
   const alcoholStatusLabel =
-    displayedDrink.alcoholicStatus === 'Alcoholic'
+    classifiedAlcoholStatus === 'Alcoholic'
       ? 'Alkoholhaltig'
-      : displayedDrink.alcoholicStatus === 'Non alcoholic'
+      : classifiedAlcoholStatus === 'Non alcoholic'
         ? 'Alkoholfrei'
         : null
   const instructionSteps =
@@ -536,8 +649,8 @@ export function RecipeDialog({
       .filter(Boolean) ?? []
 
   useEffect(() => {
-    closeButtonRef.current?.focus()
-  }, [])
+    closeButtonRef.current?.focus({ preventScroll: true })
+  }, [drink.id])
 
   function handleKeyDown(event) {
     if (event.key === 'Escape') {
@@ -567,7 +680,7 @@ export function RecipeDialog({
   }
 
   return (
-    <div className="dialog-backdrop">
+    <div className="dialog-backdrop recipe-dialog-backdrop">
       <section
         className="recipe-dialog"
         role="dialog"
@@ -584,105 +697,117 @@ export function RecipeDialog({
         >
           <span aria-hidden="true">×</span>
         </button>
-        <div className="recipe-dialog__layout">
-          <div className="recipe-dialog__image">
-            {displayedDrink.imageUrl ? (
-              <img src={displayedDrink.imageUrl} alt="" width="700" height="900" />
-            ) : (
-              <div
-                className="recipe-dialog__image-fallback"
-                role="img"
-                aria-label={`Für ${displayedDrink.name} ist kein Bild verfügbar`}
-              >
-                Bild nicht verfügbar
-              </div>
-            )}
-          </div>
-          <div className="recipe-dialog__content">
-            <div className="recipe-dialog__title">
-              <div>
-                <p className="section-heading__overline">Rezept</p>
-                <h2 id="recipe-dialog-title">{displayedDrink.name}</h2>
-                {alcoholStatusLabel && (
-                  <p
-                    className={`drink-card__status${alcoholStatusLabel === 'Alkoholfrei' ? ' drink-card__status--alcohol-free' : ''}`}
+        <div
+          key={drink.id}
+          className="recipe-dialog__scroll"
+          role="region"
+          aria-label="Rezeptinhalt"
+          tabIndex={0}
+        >
+          <div className="recipe-dialog__layout">
+            <div className="recipe-dialog__image">
+              <CocktailImage
+                drink={displayedDrink}
+                alt=""
+                width="700"
+                height="900"
+                fallback={
+                  <div
+                    className="recipe-dialog__image-fallback"
+                    role="img"
+                    aria-label={`Für ${displayedDrink.name} ist kein Bild verfügbar`}
                   >
-                    {alcoholStatusLabel}
-                  </p>
-                )}
-              </div>
-              <button
-                className="drink-card__favorite recipe-dialog__favorite"
-                type="button"
-                aria-label={
-                  isFavorite
-                    ? 'Aus Favoriten entfernen'
-                    : 'Zu Favoriten hinzufügen'
+                    Bild nicht verfügbar
+                  </div>
                 }
-                aria-pressed={isFavorite}
-                onClick={() => onToggleFavorite(displayedDrink)}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M20.8 4.7a5.4 5.4 0 0 0-7.6 0L12 5.9l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.5 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z" />
-                </svg>
-              </button>
+              />
             </div>
-
-            {status === 'loading' && (
-              <p className="recipe-dialog__feedback" role="status">
-                Rezept wird geladen …
-              </p>
-            )}
-            {status === 'error' && (
-              <div className="recipe-dialog__feedback" role="alert">
-                <p>{errorMessage}</p>
-                <button className="button" type="button" onClick={onRetry}>
-                  Erneut versuchen
+            <div className="recipe-dialog__content">
+              <div className="recipe-dialog__title">
+                <div>
+                  <p className="section-heading__overline">Rezept</p>
+                  <h2 id="recipe-dialog-title">{displayedDrink.name}</h2>
+                  {alcoholStatusLabel && (
+                    <p
+                      className={`drink-card__status${alcoholStatusLabel === 'Alkoholfrei' ? ' drink-card__status--alcohol-free' : ''}`}
+                    >
+                      {alcoholStatusLabel}
+                    </p>
+                  )}
+                </div>
+                <button
+                  className="drink-card__favorite recipe-dialog__favorite"
+                  type="button"
+                  aria-label={
+                    isFavorite
+                      ? 'Aus Favoriten entfernen'
+                      : 'Zu Favoriten hinzufügen'
+                  }
+                  aria-pressed={isFavorite}
+                  onClick={() => onToggleFavorite(displayedDrink)}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M20.8 4.7a5.4 5.4 0 0 0-7.6 0L12 5.9l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.5 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z" />
+                  </svg>
                 </button>
               </div>
-            )}
-            {status === 'empty' && (
-              <p className="recipe-dialog__feedback" role="status">
-                Keine Rezeptdetails verfügbar.
-              </p>
-            )}
-            {status === 'success' && recipe && (
-              <div className="recipe-dialog__details">
-                <div className="recipe-dialog__metadata">
-                  {recipe.category && <p>{recipe.category}</p>}
-                  {recipe.glass && <p>{recipe.glass}</p>}
+
+              {status === 'loading' && (
+                <p className="recipe-dialog__feedback" role="status">
+                  Rezept wird geladen …
+                </p>
+              )}
+              {status === 'error' && (
+                <div className="recipe-dialog__feedback" role="alert">
+                  <p>{errorMessage}</p>
+                  <button className="button" type="button" onClick={onRetry}>
+                    Erneut versuchen
+                  </button>
                 </div>
-                {recipe.ingredients.length > 0 && (
-                  <section aria-labelledby="recipe-ingredients-title">
-                    <h3 id="recipe-ingredients-title">Zutaten</h3>
-                    <ul className="recipe-dialog__ingredients">
-                      {recipe.ingredients.map(({ name, measure }, index) => (
-                        <li key={`${name}-${index}`}>
-                          <span>{name}</span>
-                          {measure && <span>{measure}</span>}
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-                {instructionSteps.length > 0 && (
-                  <section aria-labelledby="recipe-instructions-title">
-                    <h3 id="recipe-instructions-title">Zubereitung</h3>
-                    {instructionSteps.length === 1 ? (
-                      <p className="recipe-dialog__instructions">
-                        {instructionSteps[0]}
-                      </p>
-                    ) : (
-                      <ol className="recipe-dialog__instructions">
-                        {instructionSteps.map((step, index) => (
-                          <li key={`${index}-${step}`}>{step}</li>
+              )}
+              {status === 'empty' && (
+                <p className="recipe-dialog__feedback" role="status">
+                  Keine Rezeptdetails verfügbar.
+                </p>
+              )}
+              {status === 'success' && recipe && (
+                <div className="recipe-dialog__details">
+                  <div className="recipe-dialog__metadata">
+                    {recipe.category && <p>{recipe.category}</p>}
+                    {recipe.glass && <p>{recipe.glass}</p>}
+                  </div>
+                  {recipe.ingredients.length > 0 && (
+                    <section aria-labelledby="recipe-ingredients-title">
+                      <h3 id="recipe-ingredients-title">Zutaten</h3>
+                      <ul className="recipe-dialog__ingredients">
+                        {recipe.ingredients.map(({ name, measure }, index) => (
+                          <li key={`${name}-${index}`}>
+                            <span>{localizeIngredientName(name)}</span>
+                            {measure && <span>{localizeIngredientMeasure(measure, name)}</span>}
+                          </li>
                         ))}
-                      </ol>
-                    )}
-                  </section>
-                )}
-              </div>
-            )}
+                      </ul>
+                    </section>
+                  )}
+                  {instructionSteps.length > 0 && (
+                    <section aria-labelledby="recipe-instructions-title">
+                      <h3 id="recipe-instructions-title">Zubereitung</h3>
+                      {instructionSteps.length === 1 ? (
+                        <p className="recipe-dialog__instructions">
+                          {instructionSteps[0]}
+                        </p>
+                      ) : (
+                        <ol className="recipe-dialog__instructions">
+                          {instructionSteps.map((step, index) => (
+                            <li key={`${index}-${step}`}>{step}</li>
+                          ))}
+                        </ol>
+                      )}
+                    </section>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </section>
