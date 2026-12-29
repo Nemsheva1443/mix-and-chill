@@ -1,0 +1,285 @@
+﻿<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mix &amp; Chill · Rezeptbuch-Pilot</title>
+  <style>
+    :root {
+      --moss: #1c2923;
+      --paper: #f4e8d0;
+      --brass: #b28a50;
+      --muted: #60523d;
+      font-family: system-ui, sans-serif;
+      color: var(--moss);
+      background: var(--moss);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    [hidden] { display: none !important; }
+    h1, h2, .brand { font-family: Georgia, serif; font-weight: normal; }
+    h1 { margin: 0; font-size: clamp(2.2rem, 5vw, 4.5rem); line-height: 1.04; }
+    h2 { margin: 0; font-size: 1.65rem; }
+    p { line-height: 1.55; }
+    button { font: inherit; cursor: pointer; min-height: 48px; }
+    button:focus-visible { outline: 3px solid #795322; outline-offset: 4px; }
+    .login { display: grid; min-height: 100svh; }
+    .scene { width: 100%; height: clamp(136px, 30vw, 220px); object-fit: cover; object-position: 45% 57%; }
+    .login-content { display: grid; place-items: center; padding: clamp(18px, 5vw, 54px); }
+    .paper {
+      background: var(--paper);
+      border: 1px solid var(--brass);
+      outline: 1px solid #b28a5066;
+      outline-offset: -8px;
+      border-radius: 12px;
+    }
+    .login-card {
+      width: min(100%, 460px);
+      padding: clamp(24px, 5vw, 54px);
+      text-align: center;
+      box-shadow: 0 24px 70px #080f0b77;
+    }
+    .brand { font-size: 1.1rem; letter-spacing: .13em; }
+    .ornament { color: #825a29; margin: 1.4rem 0; }
+    .login-card h1 { font-size: clamp(2.15rem, 4.2vw, 3.5rem); }
+    .intro, .note { color: var(--muted); }
+    .intro { margin: 1rem 0 1.65rem; }
+    .google {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .7rem;
+      width: 100%;
+      padding: .6rem;
+      border: 1px solid #aa9b85;
+      border-radius: 6px;
+      background: white;
+      color: #222;
+      font-weight: 600;
+    }
+    .google:hover { background: #f7f7f7; }
+    .note { margin: .85rem 0 0; font-size: .79rem; }
+    .auth-modes { display: flex; margin: 0 0 1.15rem; border-bottom: 1px solid var(--brass); }
+    .auth-modes button { flex: 1; background: transparent; color: var(--moss); border: 0; }
+    .auth-modes button[aria-pressed="true"] { box-shadow: inset 0 -3px var(--moss); font-weight: 650; }
+    .divider { display: flex; align-items: center; gap: .75rem; margin: .85rem 0; color: var(--muted); font-size: .85rem; }
+    .divider::before, .divider::after { content: ""; height: 1px; flex: 1; background: #b28a5066; }
+    .email-form { display: grid; gap: .55rem; text-align: left; }
+    .email-form label { font-weight: 600; }
+    .email-form input { width: 100%; min-height: 48px; padding: .6rem .75rem; border: 1px solid #aa9b85; border-radius: 5px; background: #fffaf1; color: var(--moss); font: inherit; }
+    .email-form .primary { margin-top: .25rem; }
+    .email-form .note { margin: 0; overflow-wrap: anywhere; }
+    .error { margin: 0; color: #802b21; font-size: .85rem; }
+    .book { min-height: 100svh; background: var(--paper); }
+    .book-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .7rem;
+      padding: .7rem clamp(16px, 5vw, 70px);
+      background: var(--moss);
+      color: var(--paper);
+      border-bottom: 1px solid var(--brass);
+    }
+    .plain { background: transparent; border: 0; color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+    .book-body { width: min(100% - 32px, 1000px); margin: auto; padding: clamp(32px, 7vw, 84px) 0; }
+    .book-body > h1 { margin-bottom: 2rem; }
+    .book-body h2 { margin-bottom: 1rem; }
+    .empty { text-align: center; padding: clamp(24px, 6vw, 68px) 18px; }
+    .empty .ornament { margin: 0; font-size: 1.8rem; }
+    .primary { padding: .65rem 1rem; border: 1px solid var(--moss); border-radius: 5px; background: var(--moss); color: var(--paper); }
+    .primary:hover { background: #32473c; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 16px; }
+    article { overflow: hidden; border: 1px solid var(--brass); border-radius: 9px; background: #fff7e8; }
+    article img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+    .recipe { padding: 16px; }
+    .recipe h3 { margin: 0 0 .4rem; font: 1.35rem Georgia, serif; }
+    @media (min-width: 760px) {
+      .login { grid-template-columns: 55% 45%; }
+      .scene { height: 100%; max-height: 100svh; min-height: 100%; object-position: 43% 53%; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="login" id="login" aria-labelledby="login-title">
+      <img class="scene" src="alchemist-study.png" alt="">
+      <div class="login-content">
+        <div class="login-card paper">
+          <div class="brand">Mix &amp; Chill</div>
+          <div class="ornament" aria-hidden="true">──── ✧ ────</div>
+          <h1 id="login-title" tabindex="-1">Dein Rezeptbuch</h1>
+          <p class="intro">Sammle deine Lieblingscocktails an einem Ort.</p>
+          <div class="auth-modes" role="group" aria-label="Konto">
+            <button type="button" id="login-mode" aria-pressed="true">Anmelden</button>
+            <button type="button" id="register-mode" aria-pressed="false">Registrieren</button>
+          </div>
+          <div id="auth-options">
+          <button type="button" class="google" id="sign-in" aria-describedby="demo-note">
+            <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.7-.4-4H24v7.6h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.8 6.1-14.8Z"/>
+              <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5a12.3 12.3 0 0 1-18.3-6.5H5.8v5.2A20 20 0 0 0 24 44Z"/>
+              <path fill="#FBBC05" d="M12.6 27.7a12 12 0 0 1 0-7.4v-5.2H5.8a20 20 0 0 0 0 17.8l6.8-5.2Z"/>
+              <path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3l5.8-5.8A19.2 19.2 0 0 0 24 4 20 20 0 0 0 5.8 15.1l6.8 5.2A12 12 0 0 1 24 11.9Z"/>
+            </svg>
+            Mit Google fortfahren
+          </button>
+          <div class="divider">oder</div>
+          <form class="email-form" id="email-form">
+            <label for="email">E-Mail-Adresse</label>
+            <input id="email" type="email" autocomplete="email" placeholder="name@beispiel.de" required>
+            <button type="submit" class="primary" id="email-next">Code zum Anmelden anfordern</button>
+          </form>
+          </div>
+          <form class="email-form" id="code-form" hidden>
+            <label for="code">Bestätigungscode</label>
+            <p class="note" id="code-note"></p>
+            <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" aria-describedby="code-note code-error" required>
+            <p class="error" id="code-error" role="alert"></p>
+            <button type="submit" class="primary">Bestätigen</button>
+            <button type="button" class="plain" id="change-email">E-Mail-Adresse ändern</button>
+          </form>
+          <p class="note" id="demo-note">Vorschau · Anmeldung wird simuliert</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="book" id="book" aria-labelledby="book-title" hidden>
+      <header class="book-header">
+        <span class="brand">Mix &amp; Chill</span>
+        <button type="button" id="sign-out" class="plain">Abmelden</button>
+      </header>
+      <div class="book-body">
+        <h1 id="book-title" tabindex="-1">Mein Rezeptbuch</h1>
+        <section id="favorites">
+          <h2 tabindex="-1">Meine Favoriten</h2>
+          <div class="empty paper" id="empty">
+            <div class="ornament" aria-hidden="true">✧</div>
+            <p>Dein Rezeptbuch ist noch leer.</p>
+          </div>
+          <div class="grid" id="saved"></div>
+          <p><button type="button" class="primary" id="discover">Cocktails entdecken</button></p>
+        </section>
+        <section id="catalog" hidden>
+          <h2 tabindex="-1">Cocktails entdecken</h2>
+          <div class="grid" id="recipes"></div>
+          <p><button type="button" class="primary" id="back">Meine Favoriten</button></p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <template id="recipe-card">
+    <article>
+      <img alt="">
+      <div class="recipe">
+        <h3></h3>
+        <button type="button" class="plain"></button>
+      </div>
+    </article>
+  </template>
+  <script>
+    const get = id => document.getElementById(id)
+    const cocktails = [
+      { name: 'Old Fashioned', file: '11001-old-fashioned.webp' },
+      { name: 'Negroni', file: '11003-negroni.webp' },
+      { name: 'Margarita', file: '11007-margarita.webp' },
+    ]
+    const saved = new Set()
+
+    function showView(id, otherId, focusHeading = true) {
+      get(otherId).hidden = true
+      get(id).hidden = false
+      if (focusHeading) get(id).querySelector('h1, h2').focus()
+    }
+
+    function renderRecipes(container, entries, removing) {
+      const cards = entries.map(cocktail => {
+        const card = get('recipe-card').content.cloneNode(true)
+        card.querySelector('img').src = '../../public/images/elixirs/' + cocktail.file
+        card.querySelector('h3').textContent = cocktail.name
+        const action = card.querySelector('button')
+        action.textContent = removing ? 'Entfernen' : 'Merken'
+        action.setAttribute('aria-label', cocktail.name + ' ' + action.textContent.toLowerCase())
+        if (!removing) action.setAttribute('aria-pressed', saved.has(cocktail.name))
+        action.addEventListener('click', () => {
+          if (saved.has(cocktail.name)) saved.delete(cocktail.name)
+          else saved.add(cocktail.name)
+
+          if (removing) {
+            renderFavorites()
+            get('favorites').querySelector('h2').focus()
+          } else {
+            action.setAttribute('aria-pressed', saved.has(cocktail.name))
+          }
+        })
+        return card
+      })
+      container.replaceChildren(...cards)
+    }
+
+    function renderFavorites() {
+      get('empty').hidden = saved.size > 0
+      renderRecipes(get('saved'), cocktails.filter(cocktail => saved.has(cocktail.name)), true)
+    }
+
+    function openBook() {
+      get('email-form').reset()
+      setAuthMode(false)
+      showView('favorites', 'catalog', false)
+      renderFavorites()
+      showView('book', 'login')
+    }
+
+    function showAuthOptions() {
+      get('code-form').hidden = true
+      get('auth-options').hidden = false
+      get('code-form').reset()
+      get('code-error').textContent = ''
+      get('code').removeAttribute('aria-invalid')
+    }
+
+    function setAuthMode(registering) {
+      get('login-mode').setAttribute('aria-pressed', !registering)
+      get('register-mode').setAttribute('aria-pressed', registering)
+      get('email-next').textContent = registering ? 'Code zur Registrierung anfordern' : 'Code zum Anmelden anfordern'
+      showAuthOptions()
+    }
+
+    get('login-mode').addEventListener('click', () => setAuthMode(false))
+    get('register-mode').addEventListener('click', () => setAuthMode(true))
+    get('sign-in').addEventListener('click', openBook)
+    get('email-form').addEventListener('submit', event => {
+      event.preventDefault()
+      get('code-note').textContent = 'Demo für ' + get('email').value + ' · Testcode 123456'
+      get('auth-options').hidden = true
+      get('code-form').hidden = false
+      get('code').focus()
+    })
+    get('code-form').addEventListener('submit', event => {
+      event.preventDefault()
+      if (get('code').value === '123456') {
+        openBook()
+        return
+      }
+      get('code').setAttribute('aria-invalid', 'true')
+      get('code-error').textContent = 'Der Code stimmt nicht. Bitte versuche es erneut.'
+      get('code').focus()
+    })
+    get('change-email').addEventListener('click', () => {
+      showAuthOptions()
+      get('email').focus()
+    })
+    get('sign-out').addEventListener('click', () => showView('login', 'book'))
+    get('discover').addEventListener('click', () => {
+      renderRecipes(get('recipes'), cocktails, false)
+      showView('catalog', 'favorites')
+    })
+    get('back').addEventListener('click', () => {
+      renderFavorites()
+      showView('favorites', 'catalog')
+    })
+  </script>
+</body>
+</html>
+

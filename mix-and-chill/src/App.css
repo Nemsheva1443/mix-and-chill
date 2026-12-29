@@ -408,7 +408,8 @@
   margin-bottom: 8px;
 }
 
-.section-heading h2 {
+.section-heading h2,
+.elixir-collection .section-heading h1 {
   margin: 0;
   color: var(--color-text-primary);
   font-family: var(--font-display);
@@ -1639,6 +1640,13 @@
 .collection-view-back { padding-block: 24px 0; }
 .non-alcoholic-stage {
   --garden-bronze: color-mix(in srgb, var(--color-gold-border) 52%, transparent);
+  --garden-panorama-height: clamp(36rem, 61vw, 58rem);
+  background:
+    linear-gradient(to bottom, rgb(5 15 10 / 48%), rgb(5 15 10 / 35%) 38%, var(--color-page) 94%)
+      center top / 100% max(var(--garden-panorama-height), 67vw) no-repeat,
+    url('/images/occasions/garden-party-magical.jpg')
+      center top / max(100%, calc(var(--garden-panorama-height) * 1.5)) auto no-repeat,
+    var(--color-page);
 }
 
 .non-alcoholic-stage .occasion-section {
@@ -1815,12 +1823,16 @@
   }
 }
 
-.non-alcoholic-stage .botanical-collection {
+.non-alcoholic-stage .botanical-collection,
+.quiz-results {
   --elixir-surface: color-mix(in srgb, var(--color-card) 52%, var(--color-emerald));
   --elixir-contour: var(--color-gold-border);
   --elixir-gold: var(--color-gold-light);
   --elixir-text: var(--color-gold-text);
   --elixir-light: var(--color-gold-light);
+}
+
+.non-alcoholic-stage .botanical-collection {
   border-top-color: var(--garden-bronze);
 }
 
@@ -1846,7 +1858,7 @@
   letter-spacing: 0.18em;
 }
 
-.elixir-collection .section-heading h2 {
+.elixir-collection .section-heading :is(h1, h2) {
   color: var(--elixir-text);
 }
 
@@ -2095,13 +2107,7 @@
 .quiz-result { max-width: 600px; margin: 24px auto; }
 .quiz-result img { width: min(100%, 300px); height: auto; }
 .quiz-result h2 { font: 32px var(--font-display); }
-.quiz-results { margin-top: 24px; text-align: left; }
-.quiz-results .drink-card { background: var(--color-card); color: var(--color-text); border-color: var(--color-gold-border); }
-.occasions-stage .occasion-results .drink-card__name,
-.quiz-results .drink-card__name,
-.quiz-results .drink-card__recipe-action { color: var(--color-gold-text); }
-.quiz-results .drink-card__name { font-style: italic; }
-.quiz-results .drink-card__status { color: var(--color-text); }
+.occasions-stage .occasion-results .drink-card__name { color: var(--color-gold-text); }
 .cocktail-quiz [role='alert'] { color: #f4e8d0; }
 @media (max-width: 767px) {
   .cocktail-quiz { padding: 24px 16px; }

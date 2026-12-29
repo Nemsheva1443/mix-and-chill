@@ -1,0 +1,247 @@
+﻿<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Magische Anlässe · Gartenparty</title>
+  <link rel="stylesheet" href="../../src/AntiquePlaque.css">
+  <style>
+    @font-face {
+      font-family: Newsreader;
+      src: url('/fonts/newsreader-latin.woff2');
+      font-display: swap;
+    }
+    @font-face {
+      font-family: Newsreader;
+      src: url('/fonts/newsreader-italic-latin.woff2');
+      font-style: italic;
+      font-display: swap;
+    }
+    * { box-sizing: border-box; }
+    devframes-dock-embedded { display: none; }
+    body {
+      margin: 0;
+      background: #080e0b;
+      color: #ebca93;
+      --color-gold-text: #ebca93;
+      --color-gold-light: #ffe2a8;
+      --font-display: Newsreader, Georgia, serif;
+      font-family: var(--font-display);
+    }
+    main { position: relative; min-width: 860px; max-width: 1920px; margin-inline: auto; container-type: inline-size; }
+    .hall { position: relative; }
+    .hall img, .architecture { display: block; width: 100%; height: auto; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    button { cursor: pointer; }
+    button:focus-visible { outline: 2px solid #ffe3a2; outline-offset: 3px; }
+    .pilot-navigation { position: absolute; inset: 0; pointer-events: none; }
+    .navigation-hotspot {
+      position: absolute;
+      top: 4.73%;
+      left: var(--left);
+      width: var(--width);
+      height: max(44px, 3.4%);
+      transform: translateY(-50%);
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      pointer-events: auto;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+    @media (hover: hover) {
+      .navigation-hotspot:hover {
+        box-shadow: inset 0 -2px 0 #e9c185ba, inset 0 -11px 16px -12px #f4c57c99;
+      }
+    }
+    .navigation-hotspot:focus-visible { outline: 2px solid #ffe3a2; outline-offset: 2px; }
+    .saved-favorites { display: grid; gap: .5rem; padding: 0; list-style: none; }
+    .saved-favorites li { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; }
+    .occasions { position: absolute; inset: 0; pointer-events: none; }
+    .occasion {
+      position: absolute;
+      inset: var(--top) auto auto var(--left);
+      width: var(--width);
+      height: var(--height);
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      pointer-events: auto;
+    }
+    .occasion::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 20%;
+      border-radius: 7px;
+    }
+    .occasion:hover::after { box-shadow: 0 0 12px #f4c57c99, inset 0 0 0 1px #e9c185; }
+    .occasion[aria-pressed='true']::after {
+      box-shadow: 0 0 16px #a5e5aa80, inset 0 0 12px #a5e5aa45;
+    }
+    .gallery { position: absolute; inset: 62.9573% 0 0; isolation: isolate; overflow: hidden; }
+    /* Replace the display niche only. The hall image continues behind it. */
+    .architecture {
+      position: absolute;
+      inset: -15% 0 auto;
+      height: 114.4%;
+      pointer-events: none;
+      mask-image:
+        linear-gradient(90deg, transparent 9%, #000 14.5% 85.7%, transparent 90%),
+        linear-gradient(180deg, transparent 13%, #000 15.4% 64.35%, transparent 66%);
+      mask-composite: intersect;
+    }
+    .heading { position: absolute; inset: 3.2% 0 auto; text-align: center; }
+    h1 { margin: 0; font-size: 3.65cqw; line-height: 1.06; font-style: italic; font-weight: 400; text-shadow: 0 2px 6px #000; }
+    .ornament { display: flex; align-items: center; justify-content: center; gap: 1cqw; font-size: 2.1cqw; }
+    .ornament::before, .ornament::after {
+      content: '';
+      width: 7cqw;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #b78a52);
+    }
+    .ornament::after { transform: scaleX(-1); }
+    .drinks {
+      position: absolute;
+      inset: 0 8% 0;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      list-style: none;
+    }
+    li { position: relative; }
+    .drink-object {
+      position: absolute;
+      bottom: 50%;
+      left: 0;
+      width: 100%;
+      height: calc(var(--height, 43%) * .69);
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+    .glass { display: block; width: 100%; height: 100%; overflow: visible; }
+    .fallback { object-fit: contain; object-position: center bottom; }
+    .photo { width: 78%; margin-inline: auto; border-radius: 5px; }
+    .drink-object:hover .glass { filter: brightness(1.13) drop-shadow(0 0 5px #f3cb7866); }
+    .drink:focus-within .glass { filter: brightness(1.09); }
+    .shadow {
+      position: absolute;
+      bottom: 48.5%;
+      left: 50%;
+      width: var(--shadow, 63%);
+      height: 3.2%;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse, #120803ec 8%, #140b07a0 39%, transparent 72%);
+    }
+    .controls {
+      position: absolute;
+      top: 53.1%;
+      inset-inline: 3%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 19%;
+      align-items: center;
+      gap: 3%;
+    }
+    .name {
+      display: grid;
+      place-items: center;
+      text-align: center;
+      min-height: 2.25cqw;
+      padding: .5cqw;
+      font-size: 1.24cqw;
+      filter: drop-shadow(0 2px 2px #170e08);
+    }
+    .favorite {
+      aspect-ratio: 1;
+      padding: 0;
+      border: 1px solid #a47746;
+      border-radius: 50%;
+      background: radial-gradient(circle at 34% 22%, #6f5638, #342519 52%, #20160f);
+      box-shadow: inset 0 0 0 2px #342519, 0 2px 3px #160c08;
+      color: #edc383;
+      font-size: 1.35cqw;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .favorite:is(:hover, [aria-pressed='true']) { color: #ffe3a2; background: #483122; }
+    .gallery-actions {
+      position: absolute;
+      inset: 70% 9% auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .action { min-height: 36px; padding: 6px 15px; }
+    dialog {
+      width: min(33rem, calc(100% - 32px));
+      max-height: 85dvh;
+      padding: 22px;
+      border: 2px solid #a47746;
+      background: #0c2118;
+      color: var(--color-gold-text);
+    }
+    dialog::backdrop { background: #050a08c9; }
+    dialog form { text-align: right; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="hall">
+      <img src="../occasions-pilot/hall.png" width="1199" height="1312" alt="Magische Anlässe – Der Saal der Einladungen">
+      <nav class="pilot-navigation" aria-label="Hauptnavigation">
+        <a class="navigation-hotspot" style="--left: 60.2%; --width: 6.3%" href="/#main">
+          <span class="visually-hidden">Home</span>
+        </a>
+        <button class="navigation-hotspot" style="--left: 68.2%; --width: 8.4%" type="button" aria-haspopup="dialog" id="open-favorites">
+          <span class="visually-hidden">Favoriten</span>
+        </button>
+        <button class="navigation-hotspot" style="--left: 78.4%; --width: 14%" type="button" aria-haspopup="dialog" id="open-about">
+          <span class="visually-hidden">Über das Projekt</span>
+        </button>
+      </nav>
+      <div class="occasions" role="group" aria-label="Anlass auswählen"></div>
+    </div>
+    <section class="gallery" aria-labelledby="gallery-title">
+      <img class="architecture" src="./ablage.png" alt="">
+      <header class="heading">
+        <h1 id="gallery-title" tabindex="-1">Die Elixiere der Gartenparty</h1>
+        <div class="ornament" aria-hidden="true">❧</div>
+      </header>
+      <p class="visually-hidden" role="status" id="selection-status"></p>
+      <ul class="drinks"></ul>
+      <div class="gallery-actions">
+        <button class="antique-plaque action" id="back" type="button">← Zurück</button>
+        <button class="antique-plaque action" id="reset" type="button">Auswahl zurücksetzen</button>
+      </div>
+    </section>
+  </main>
+  <dialog id="recipe-dialog" aria-labelledby="recipe-title">
+    <form method="dialog"><button class="antique-plaque action">Schließen</button></form>
+    <h2 id="recipe-title"></h2>
+    <div id="recipe" aria-live="polite"></div>
+  </dialog>
+  <dialog id="favorites-dialog" aria-labelledby="favorites-title">
+    <form method="dialog"><button class="antique-plaque action">Schließen</button></form>
+    <h2 id="favorites-title">Favoriten</h2>
+    <p id="favorites-empty">Du hast noch keine Cocktails als Favoriten gespeichert.</p>
+    <ul class="saved-favorites" id="favorites-list"></ul>
+  </dialog>
+  <dialog id="about-dialog" aria-labelledby="about-title">
+    <form method="dialog"><button class="antique-plaque action">Schließen</button></form>
+    <h2 id="about-title">Über das Projekt</h2>
+    <p>MIX &amp; CHILL hilft dir, Drinks für verschiedene Anlässe zu entdecken. Im Design-Piloten „Magische Anlässe“ kannst du Cocktailrezepte öffnen und deine Favoriten für diesen Piloten speichern.</p>
+  </dialog>
+  <script type="module" src="./pilot.js"></script>
+</body>
+</html>

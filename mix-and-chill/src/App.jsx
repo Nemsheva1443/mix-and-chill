@@ -1,16 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate, useRouterState } from '@tanstack/react-router'
 import {
   getCocktailDetailsById,
+  normalizeCocktail,
   searchCocktailsByName,
 } from './api/cocktailDb.js'
 import {
-  AlchemyOrnament,
-  CollectionFeedback,
   DrinkCard,
   FavoritesDialog,
   HeroSection,
   SearchDialog,
-  OccasionSection,
   RecipeDialog,
   SiteHeader,
 } from './HomeSections.jsx'
@@ -19,6 +18,17 @@ import { occasions } from './occasions.js'
 import { nonAlcoholicThemes } from './nonAlcoholicThemes.js'
 import './App.css'
 import CocktailQuiz from './CocktailQuiz.jsx'
+import OrangerieScene from './OrangerieScene.jsx'
+import ElixirGallery from './ElixirGallery.jsx'
+import OccasionShelf from './OccasionShelf.jsx'
+import { createSiteRouter, paths } from './navigation.js'
+import { AccountProvider, AccountRouter, SessionNotice, useSessionState } from './auth/session.jsx'
+
+const AuthPage = lazy(() => import('./auth/AuthPage.jsx'))
+
+const IngredientChamberPreview = import.meta.env.DEV
+  ? lazy(() => import('./IngredientChamberPreview.jsx'))
+  : null
 
 const INITIAL_COLLECTION = {
   items: [],
@@ -27,19 +37,6 @@ const INITIAL_COLLECTION = {
 }
 
 const FAVORITES_STORAGE_KEY = 'mix-and-chill:favorites'
-
-const OCCASION_RESULT_TITLES = {
-  birthday: 'Elixiere für deinen Ehrentag',
-  'summer-party': 'Elixiere der Sommernacht',
-  halloween: 'Elixiere der dunklen Nacht',
-  christmas: 'Winterzauber im Glas',
-  'new-years-eve': 'Magie um Mitternacht',
-  'children-birthday': 'Zaubertränke für kleine Alchemisten',
-  'garden-party': 'Elixiere aus dem Zaubergarten',
-  'cocktail-evening': 'Elixiere der goldenen Stunde',
-  'romantic-evening': 'Elixiere der Leidenschaft',
-  brunch: 'Elixiere im Morgenlicht',
-}
 
 function isStoredDrink(drink) {
   return (
@@ -51,9 +48,9 @@ function isStoredDrink(drink) {
   )
 }
 
-function loadStoredFavorites() {
+function loadStoredFavorites(storageKey) {
   try {
-    const storedFavorites = window.localStorage.getItem(FAVORITES_STORAGE_KEY)
+    const storedFavorites = window.localStorage.getItem(storageKey)
 
     if (storedFavorites === null) {
       return { items: [], errorMessage: '' }
@@ -83,17 +80,24 @@ function loadStoredFavorites() {
   }
 }
 
-function App() {
-  const [view, setView] = useState('home')
+function RoutedApp({ favoritesStorageKey }) {
+  const view = useRouterState({ select: state => state.matches.at(-1)?.staticData.view ?? 'home' })
+  const navigate = useNavigate()
+  const goHome = () => navigate({ to: paths.home })
   const isCollectionView = view === 'occasions' || view === 'non-alcoholic'
+  const isIngredientPreview = import.meta.env.DEV && view === 'ingredients'
   const quizReturnFocus = useRef(false)
   const collectionReturnTarget = useRef(null)
   const collectionBack = useRef(null)
   const homeTarget = useRef(null)
   useEffect(() => {
     if (isCollectionView) {
-      collectionBack.current?.closest('main')?.scrollIntoView?.({ block: 'start' })
-      collectionBack.current?.focus({ preventScroll: true })
+      const main = collectionBack.current?.closest('main')
+      main?.scrollIntoView?.({ block: 'start' })
+      const target = view === 'occasions'
+        ? main?.querySelector('.occasion-shelf__navigation .magic-brand')
+        : collectionBack.current
+      target?.focus({ preventScroll: true })
       return
     }
     if (view !== 'home') return
@@ -112,16 +116,23 @@ function App() {
   }, [isCollectionView, view])
 
   function openCollection(event) {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
     event.preventDefault()
-    collectionReturnTarget.current = event.currentTarget.hash
-    setView(event.currentTarget.hash.slice(1))
+    collectionReturnTarget.current = event.currentTarget.pathname
+    navigate({ to: event.currentTarget.pathname })
+  }
+
+  function handleBackFromOrangerie() {
+    goHome()
   }
 
   function navigateHome(event) {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    if (view === 'home') return
+    event.preventDefault()
     collectionReturnTarget.current = null
-    homeTarget.current = event.currentTarget.getAttribute('href')
-    setView('home')
+    homeTarget.current = event.currentTarget.hash
+    navigate({ to: paths.home, hash: 'main' })
   }
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const searchTrigger = useRef(null)
@@ -135,7 +146,7 @@ function App() {
   const [themeCollection, setThemeCollection] = useState(INITIAL_COLLECTION)
   const [occasionCollection, setOccasionCollection] =
     useState(INITIAL_COLLECTION)
-  const [favoriteState, setFavoriteState] = useState(loadStoredFavorites)
+  const [favoriteState, setFavoriteState] = useState(() => loadStoredFavorites(favoritesStorageKey))
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false)
   const [recipeState, setRecipeState] = useState({
     drink: null,
@@ -159,8 +170,7 @@ function App() {
   )
 
   const isThemeView = view === 'non-alcoholic'
-  const selectedDrinkGroup = isThemeView ? selectedTheme : selectedOccasion
-  const drinkGroupCollection = isThemeView ? themeCollection : occasionCollection
+  const showElixirGallery = isThemeView
 
   function abortOccasionRequests() {
     occasionRequest.current?.requests.forEach((request) => {
@@ -325,7 +335,7 @@ function App() {
 
     try {
       window.localStorage.setItem(
-        FAVORITES_STORAGE_KEY,
+        favoritesStorageKey,
         JSON.stringify(items),
       )
       setFavoriteState({ items, errorMessage: '' })
@@ -362,7 +372,7 @@ function App() {
   }
 
   function handleSelectOccasion(occasionId) {
-    if (selectedOccasionId === occasionId) {
+    if (selectedOccasionId === occasionId && occasionCollection.status !== 'error') {
       return
     }
 
@@ -376,6 +386,8 @@ function App() {
     setSelectedOccasionId(occasion.id)
     loadDrinkGroup(occasion.cocktailIds, occasionRequest, setOccasionCollection, {
       onlyAlcoholFree: occasion.id === 'children-birthday',
+      retry: occasionCollection.status === 'error',
+      allowCatalogFallback: true,
       errorMessage: 'Die Auswahl für diesen Anlass konnte nicht geladen werden. Bitte versuche es später erneut.',
     })
   }
@@ -398,7 +410,7 @@ function App() {
     setThemeCollection(INITIAL_COLLECTION)
   }
 
-  function loadDrinkGroup(ids, requestRef, setCollection, { onlyAlcoholFree, retry = false, errorMessage }) {
+  function loadDrinkGroup(ids, requestRef, setCollection, { onlyAlcoholFree, retry = false, errorMessage, allowCatalogFallback = false }) {
     setCollection({ items: [], status: 'loading', errorMessage: '' })
 
     const requests = ids.map((id) => requestDetailsById(id, { retry }))
@@ -430,7 +442,7 @@ function App() {
           errorMessage: '',
         })
       })
-      .catch((error) => {
+      .catch(async (error) => {
         if (
           requestRef.current !== request ||
           error?.name === 'AbortError'
@@ -438,7 +450,26 @@ function App() {
           return
         }
 
-        setCollection({ items: [], status: 'error', errorMessage })
+        let items = []
+        if (allowCatalogFallback) {
+          try {
+            const { recipes } = await import('./data/ingredientRecipes.json')
+            const catalog = new Map(recipes.map((recipe) => [recipe.idDrink, recipe]))
+            items = ids.filter((id) => catalog.has(id)).map((id) => normalizeCocktail(catalog.get(id)))
+              .filter((drink) => !onlyAlcoholFree || classifyAlcoholStatus(drink.alcoholicStatus) === 'Non alcoholic')
+          } catch {
+            // Keep the collection error visible if the local catalog cannot be loaded.
+          }
+        }
+        if (requestRef.current === request) {
+          setCollection({
+            items,
+            status: 'error',
+            errorMessage: items.length
+              ? 'Die Live-Daten sind gerade nicht erreichbar. Die gespeicherte Auswahl wird angezeigt.'
+              : errorMessage,
+          })
+        }
       })
   }
 
@@ -448,17 +479,17 @@ function App() {
     setOccasionCollection(INITIAL_COLLECTION)
   }
 
-  function handleOpenRecipe(drink, focusTarget, { retry = false } = {}) {
+  function handleOpenRecipe(drink, focusTarget, { retry = false, localRecipe } = {}) {
     recipeRequest.current?.controller?.abort()
-    const request = requestDetailsById(drink.id, { retry })
+    const request = localRecipe ? null : requestDetailsById(drink.id, { retry })
     recipeRequest.current = request
     recipeFocusReturn.current = isSearchOpen ? searchTrigger.current : focusTarget
     if (isSearchOpen) {
       handleCloseSearch()
     }
-    const cachedDetails = detailsCache.current.get(drink.id)
+    const cachedDetails = detailsCache.current.get(drink.id) ?? localRecipe
 
-    if (request.error) {
+    if (!cachedDetails && request.error) {
       setRecipeState({
         drink,
         recipe: null,
@@ -628,15 +659,17 @@ function App() {
         />
       )}
 
-      <main id="main" className={isCollectionView ? view + '-stage' : undefined}>
-        <div className={view === 'quiz' ? 'quiz-stage' : view === 'home' ? 'magic-stage' : undefined}>
-          <SiteHeader
-            onFavoritesClick={handleFavoritesClick}
-            onSearchClick={handleOpenSearch}
-            onNavigate={navigateHome}
-          />
-          {view === 'home' ? <HeroSection onQuizStart={() => setView('quiz')} onCollectionOpen={openCollection} /> :
-            view === 'quiz' && <CocktailQuiz onExit={() => { quizReturnFocus.current = true; setView('home') }} onOpenRecipe={handleOpenRecipe} favorites={favorites} onToggleFavorite={handleToggleFavorite} />}
+      <main id="main" className={isCollectionView ? view + '-stage' : isIngredientPreview ? 'ingredient-preview-stage' : undefined}>
+        <div className={view === 'quiz' ? 'quiz-stage' : view === 'home' ? 'magic-stage' : isIngredientPreview ? 'ingredient-preview-header' : undefined}>
+          {!isThemeView && view !== 'occasions' && (
+            <SiteHeader
+              onFavoritesClick={handleFavoritesClick}
+              onSearchClick={handleOpenSearch}
+              onNavigate={navigateHome}
+            />
+          )}
+          {view === 'home' ? <HeroSection onQuizStart={() => navigate({ to: paths.quiz })} onCollectionOpen={openCollection} /> :
+            view === 'quiz' && <CocktailQuiz onExit={() => { quizReturnFocus.current = true; goHome() }} onOpenRecipe={handleOpenRecipe} favorites={favorites} onToggleFavorite={handleToggleFavorite} />}
         </div>
         {isSearchOpen && !isRecipeOpen && (
           <SearchDialog
@@ -649,86 +682,70 @@ function App() {
           </SearchDialog>
         )}
         {view === 'home' && !isSearchOpen && searchResults}
-        {isCollectionView && (
-          <div className="collection-view-back page-section">
-            <button ref={collectionBack} className="section-heading__action" type="button" onClick={() => setView('home')}>Zurück</button>
-          </div>
+        {isIngredientPreview && (
+          <Suspense fallback={<p role="status">Die Vorschau wird geladen …</p>}>
+            <IngredientChamberPreview onBack={goHome} favorites={favorites}
+              onToggleFavorite={handleToggleFavorite} onOpenRecipe={handleOpenRecipe} />
+          </Suspense>
         )}
         {view === 'occasions' && (
-        <OccasionSection
-          occasions={occasions}
-          selectedOccasionId={selectedOccasionId}
-          onSelectOccasion={handleSelectOccasion}
-          framed
-        />
+          <OccasionShelf
+            navigation={(onAboutClick) => (
+              <SiteHeader onFavoritesClick={handleFavoritesClick}
+                onSearchClick={handleOpenSearch} onNavigate={navigateHome}
+                onAboutClick={onAboutClick} />
+            )}
+            occasions={occasions} selection={selectedOccasion} collection={occasionCollection}
+            favorites={favorites} backRef={collectionBack}
+            onSelect={handleSelectOccasion}
+            onOpenRecipe={(drink, trigger) => handleOpenRecipe(drink, trigger, { retry: true })}
+            onToggleFavorite={handleToggleFavorite} onReset={handleResetOccasion}
+            onExit={goHome} />
         )}
 
         {isThemeView && (
-          <OccasionSection
-            occasions={nonAlcoholicThemes}
-            selectedOccasionId={selectedTheme?.id}
-            onSelectOccasion={handleSelectTheme}
-            sectionId="non-alcoholic"
-            title="Magie ohne Promille"
-            eyebrow="DIE MAGIE DER NATUR"
-            intro="Entdecke die pure Magie natürlicher Essenzen."
+          <OrangerieScene
+            themes={nonAlcoholicThemes}
+            selectedThemeId={selectedTheme?.id}
+            onSelectTheme={handleSelectTheme}
+            navigation={
+              <SiteHeader
+                onFavoritesClick={handleFavoritesClick}
+                onSearchClick={handleOpenSearch}
+                onNavigate={navigateHome}
+              />
+            }
+            backButton={
+              <button ref={collectionBack} className="section-heading__action antique-plaque orangerie-back-plaque" type="button" onClick={handleBackFromOrangerie}>
+                <span className="orangerie-back-plaque__arrow" aria-hidden="true" />
+                Zurück
+              </button>
+            }
           />
         )}
 
-        {isCollectionView && selectedDrinkGroup && (
-          <section
-            className={isThemeView
-              ? 'occasion-results page-section elixir-collection botanical-collection'
-              : 'occasion-results page-section elixir-collection'}
-            aria-label={`Drinks für ${selectedDrinkGroup.name}`}
-            aria-busy={drinkGroupCollection.status === 'loading'}
-          >
-            <div className="section-heading">
-              <div>
-                <p className="section-heading__overline">
-                  {isThemeView ? selectedDrinkGroup.name : 'DAS PORTAL IST GEÖFFNET'}
-                </p>
-                <h2>{isThemeView
-                  ? 'Die Sammlung der reinen Elixiere'
-                  : OCCASION_RESULT_TITLES[selectedDrinkGroup.id]
-                    ?? `Elixiere für ${selectedDrinkGroup.name}`}
-                </h2>
-                {!isThemeView && <AlchemyOrnament />}
-              </div>
-              <button
-                className="section-heading__action"
-                type="button"
-                onClick={isThemeView ? handleResetTheme : handleResetOccasion}
-              >
-                {isThemeView ? 'Auswahl zurücksetzen' : 'Anlass zurücksetzen'}
-              </button>
-            </div>
+        {isThemeView && (
+          <p className="orangerie-visually-hidden" role="status">
+            {themeCollection.status === 'success' && selectedTheme
+              ? `${themeCollection.items.length} Elixiere für ${selectedTheme.name}.`
+              : themeCollection.status === 'empty' && selectedTheme
+                ? `Keine passenden alkoholfreien Elixiere für ${selectedTheme.name}.`
+                : ''}
+          </p>
+        )}
 
-            {drinkGroupCollection.items.length > 0 && (
-              <div className="cocktail-grid">
-                {drinkGroupCollection.items.map((drink) => (
-                  <DrinkCard
-                    key={drink.id}
-                    drink={drink}
-                    variant="elixir"
-                    isFavorite={favorites.some(
-                      (favorite) => favorite.id === drink.id,
-                    )}
-                    onToggleFavorite={handleToggleFavorite}
-                    onOpenRecipe={handleOpenRecipe}
-                  />
-                ))}
-              </div>
-            )}
-
-            <CollectionFeedback
-              status={drinkGroupCollection.status}
-              errorMessage={drinkGroupCollection.errorMessage}
-              emptyMessage={isThemeView
-                ? 'Für diese Auswahl wurden keine passenden alkoholfreien Drinks gefunden.'
-                : 'Für diesen Anlass wurden keine passenden Drinks gefunden.'}
-            />
-          </section>
+        {showElixirGallery && (
+          <ElixirGallery
+            collection={selectedTheme ? themeCollection : null}
+            onBack={handleBackFromOrangerie}
+            favorites={favorites}
+            onOpenRecipe={handleOpenRecipe}
+            onToggleFavorite={handleToggleFavorite}
+            onReset={(event) => {
+              event.currentTarget.closest('main')?.querySelector('.orangerie__artefact[aria-pressed="true"]')?.focus({ preventScroll: true })
+              handleResetTheme()
+            }}
+          />
         )}
 
       </main>
@@ -736,4 +753,24 @@ function App() {
   )
 }
 
-export default App
+function AppRoute() {
+  const view = useRouterState({ select: state => state.matches.at(-1)?.staticData.view })
+  const { status, userId } = useSessionState()
+  if (view === 'signIn' || view === 'signUp') return (
+    <Suspense fallback={<SessionNotice status="loading" />}>
+      <AuthPage key={view} registering={view === 'signUp'} />
+    </Suspense>
+  )
+  // The actual grimoire is served by its own HTML entry during development.
+  if (view === 'pilot') return status === 'signedIn'
+    ? <p>Das Rezeptbuch ist in dieser Umgebung nicht verfügbar.</p>
+    : <SessionNotice status={status} />
+  const favoritesStorageKey = userId ? FAVORITES_STORAGE_KEY + ':' + userId : FAVORITES_STORAGE_KEY
+  return <RoutedApp key={favoritesStorageKey} favoritesStorageKey={favoritesStorageKey} />
+}
+
+const router = createSiteRouter(AppRoute)
+
+export default function App() {
+  return <AccountProvider><AccountRouter router={router} /></AccountProvider>
+}

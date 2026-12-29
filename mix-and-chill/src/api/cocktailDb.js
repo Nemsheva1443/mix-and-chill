@@ -19,7 +19,7 @@ function normalizeOptionalString(value) {
   return trimmedValue || null
 }
 
-function normalizeCocktail(drink) {
+export function normalizeCocktail(drink) {
   if (
     !drink ||
     typeof drink !== 'object' ||

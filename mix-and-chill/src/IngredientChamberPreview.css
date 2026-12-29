@@ -1,0 +1,262 @@
+.ingredient-preview-stage {
+  --scene-overlap: min(8px, 0.65vw);
+  overflow: clip;
+  isolation: isolate;
+}
+
+.ingredient-preview-header {
+  position: relative;
+  z-index: 1;
+}
+
+.ingredient-preview-header .magic-header {
+  border-bottom: 0;
+  background: transparent;
+  color: var(--color-gold-text);
+  text-shadow: 0 1px 5px #020704, 0 1px 2px #020704;
+}
+
+.ingredient-preview {
+  --elixir-text: var(--color-gold-text);
+  --elixir-gold: var(--color-gold-light);
+  --elixir-light: var(--color-gold-light);
+  --elixir-contour: var(--color-gold-border);
+  display: grid;
+  margin-block-start: calc(-1 * var(--scene-overlap));
+  background: var(--color-page);
+}
+
+.ingredient-preview__title {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ingredient-preview__scene {
+  grid-row: 1;
+  position: relative;
+  inline-size: 100%;
+  margin-inline: auto;
+}
+
+/* Extend the top edge behind the transparent navbar without covering the title. */
+.ingredient-preview__scene::before {
+  position: absolute;
+  inset: auto 0 100%;
+  block-size: 240px;
+  background: var(--scene-image) center top / 100% 7850% no-repeat;
+  mask-image: linear-gradient(to bottom, #000, transparent 56px);
+  transform: scaleY(-1);
+  pointer-events: none;
+  content: '';
+}
+
+.ingredient-preview__scene img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.ingredient-preview__hotspots {
+  display: none;
+}
+
+.ingredient-preview__hotspot {
+  position: absolute;
+  pointer-events: none;
+}
+
+.ingredient-preview__hotspot .ingredient-preview__tray {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  clip-path: var(--tray-contour);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.ingredient-preview__tray-outline {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--elixir-gold);
+  stroke-width: 1;
+  opacity: 0;
+}
+
+.ingredient-preview__gem {
+  position: absolute;
+  left: var(--gem-x);
+  top: var(--gem-y);
+  inline-size: var(--gem-size);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, #82ffd08c, #28ba8173 28%, transparent 67%);
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .ingredient-preview__tray:hover:not(:focus-visible) ~ .ingredient-preview__tray-outline {
+    filter: drop-shadow(0 0 3px var(--elixir-gold));
+    clip-path: inset(-4px -4px calc(88% - var(--gem-y)) -4px);
+    opacity: 0.72;
+  }
+}
+
+.ingredient-preview__tray[aria-pressed='true'] ~ .ingredient-preview__gem {
+  opacity: 1;
+}
+
+.ingredient-preview__tray:focus-visible ~ .ingredient-preview__tray-outline {
+  stroke: var(--color-text-primary);
+  stroke-width: 3;
+  opacity: 1;
+}
+
+.ingredient-preview__categories {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+}
+
+@media (min-width: 960px) {
+  .ingredient-preview__hotspots {
+    display: block;
+  }
+
+  .ingredient-preview__categories {
+    display: none;
+  }
+}
+
+.ingredient-preview__categories button {
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--elixir-contour);
+  border-radius: var(--space-2);
+  background: var(--color-card);
+  color: var(--elixir-text);
+}
+
+.ingredient-preview__categories button {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.ingredient-preview__categories button:hover,
+.ingredient-preview__categories button[aria-pressed='true'] {
+  border-color: var(--elixir-gold);
+  background: var(--color-emerald);
+}
+
+.ingredient-preview__panel-link {
+  margin-block: var(--space-2) var(--space-3);
+}
+
+.ingredient-preview__navigation {
+  margin-block-start: var(--space-4);
+  text-align: start;
+}
+
+.ingredient-preview__navigation > button {
+  font-size: 1.25rem;
+}
+.ingredient-preview__elixir-dialog {
+  box-sizing: border-box;
+  inset: 0;
+  width: 100dvw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: clamp(14px, 3vw, 32px);
+  border: 0;
+  background:
+    radial-gradient(ellipse at 103% -28%,
+      transparent 53%, #76543d26 53.2%, #ab846046 53.4%, #76543d26 53.7%, transparent 54.2%,
+      transparent 60%, #805a3b3d 60.2%, transparent 60.6%),
+    radial-gradient(ellipse at -23% 114%,
+      transparent 54%, #8d624336 54.5%, #a67d5545 54.65%, transparent 54.9%,
+      transparent 70%, #65463245 70.7%, #976c4938 71%, transparent 71.4%),
+    radial-gradient(ellipse at 83% 18%, #1c100c 4%, transparent 52%),
+    radial-gradient(ellipse at 25% 80%, #190e0b 6%, transparent 58%),
+    linear-gradient(132deg, #21130f 4%, #362117 24%, #291812 42%, #41271c 63%, #1b100d 88%);
+  color: inherit;
+}
+
+.ingredient-preview__elixir-dialog::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+
+.ingredient-preview__elixir-dialog > .magic-ornament {
+  margin-block: 0 0.6rem;
+  margin-inline: 52px;
+  opacity: 0.5;
+}
+
+.ingredient-preview__elixir-dialog > h2 {
+  margin: 1rem 52px 2rem;
+  color: var(--elixir-text);
+  font: 500 clamp(1.5625rem, 3vw, 2.75rem) / 1.1 var(--font-display);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.ingredient-preview__elixir-dialog > form {
+  position: fixed;
+  z-index: 1;
+  inset-block-start: 10px;
+  inset-inline-end: 10px;
+}
+
+.ingredient-preview__elixir-dialog .dialog-close {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid #ae8152;
+  border-radius: 50%;
+  background: radial-gradient(circle at 44% 36%, transparent 53%, #27170db0 72%),
+    linear-gradient(135deg, #94704a, #432811 45%, #795335 75%, #372110);
+  box-shadow: inset 0 0 0 2px #432811, 0 5px 8px #170e08, 0 0 16px #e2255142;
+  color: #fff0dd;
+}
+
+.ingredient-preview__elixir-dialog .dialog-close::before {
+  position: absolute;
+  z-index: -1;
+  inset: 5px;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 22.5deg, #ffc1b675, #39051570, #ec617537, #39051599, #ffc1b675),
+    radial-gradient(ellipse at 42% 34%, #c9264a, #7d1330 53%, #370a18 82%);
+  content: '';
+}
+
+.ingredient-preview__elixir-dialog .dialog-close:hover::before {
+  filter: brightness(1.2);
+}
+
+.ingredient-preview__elixir-dialog .dialog-close:focus-visible {
+  outline: 2px solid var(--elixir-gold, #eac286);
+  outline-offset: 2px;
+}
+
+@media (min-width: 1360px) {
+  dialog.ingredient-preview__elixir-dialog > .cocktail-grid {
+    --elixir-columns: 5;
+  }
+}

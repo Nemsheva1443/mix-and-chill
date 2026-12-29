@@ -1,0 +1,49 @@
+.antique-plaque {
+  --rim-highlight: #bd985d;
+  --plaque-light: transparent;
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: transparent;
+  color: var(--color-gold-text);
+  font: 500 1rem / 1.05 var(--font-display);
+  text-shadow: 0 1px 2px #030a06;
+}
+
+.antique-plaque::before,
+.antique-plaque::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  clip-path: polygon(0 10px, 4px 8px, 4px 4px, 10px 0, calc(100% - 10px) 0, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 10px, 100% calc(100% - 10px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 10px) 100%, 10px 100%, 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 10px));
+}
+
+.antique-plaque::before {
+  z-index: -2;
+  inset: 0;
+  background:
+    repeating-linear-gradient(104deg, transparent 0 7px, rgb(29 44 29 / 30%) 8px, transparent 11px 17px),
+    linear-gradient(175deg, var(--rim-highlight), #594126 26%, #91704b 51%, #3b291a 83%, #98714c);
+}
+
+.antique-plaque::after {
+  z-index: -1;
+  inset: 3px 4px;
+  background:
+    radial-gradient(circle at 5px 5px, #ceb078 0 1px, #503a25 1.5px 2.5px, transparent 3px),
+    radial-gradient(circle at calc(100% - 5px) 5px, #ceb078 0 1px, #503a25 1.5px 2.5px, transparent 3px),
+    radial-gradient(circle at 5px calc(100% - 5px), #8a6c45 0 1px, #392819 1.5px 2.5px, transparent 3px),
+    radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), #8a6c45 0 1px, #392819 1.5px 2.5px, transparent 3px),
+    radial-gradient(ellipse at 38% 0, var(--plaque-light), transparent 68%),
+    linear-gradient(150deg, #163528, #081a13 58%, #05110b);
+  box-shadow: inset 0 0 0 1px #32241a, inset 0 2px 6px #050c08;
+}
+
+@media (hover: hover) {
+  button:hover > .antique-plaque,
+  button.antique-plaque:hover {
+    --rim-highlight: var(--color-gold-light);
+    --plaque-light: rgb(233 193 133 / 18%);
+    filter: drop-shadow(0 0 4px rgb(233 193 133 / 32%));
+  }
+}

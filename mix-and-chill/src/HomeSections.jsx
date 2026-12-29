@@ -2,19 +2,24 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { classifyAlcoholStatus } from './alcoholStatus.js'
 import { localizeIngredientMeasure, localizeIngredientName } from './recipeLocalization.js'
 import CocktailImage from './CocktailImage.jsx'
+import { paths } from './navigation.js'
+import { AccountActions } from './auth/AccountActions.jsx'
 
-export function SiteHeader({ onFavoritesClick, onSearchClick, onNavigate }) {
+export function SiteHeader({ onFavoritesClick, onSearchClick, onNavigate, onAboutClick }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   return <header className="magic-header" role="banner">
-    <a className="magic-brand" href="#main" onClick={onNavigate}>
+    <a className="magic-brand" href="/#main" onClick={onNavigate}>
       <svg viewBox="0 0 36 36" aria-hidden="true">
       <path d="M5 7h26L18 20 5 7ZM18 20v9m-7 0h14" />
       </svg>MIX &amp; CHILL</a>
     <button className="magic-menu-toggle" type="button" aria-expanded={isMenuOpen} aria-controls="magic-navigation" onClick={() => setIsMenuOpen(!isMenuOpen)}>Menü</button>
     <nav id="magic-navigation" className={isMenuOpen ? 'is-open' : ''} aria-label="Hauptnavigation">
-      <a href="#main" aria-current="page" onClick={onNavigate}>Home</a>
+      <a href="/#main" aria-current="page" onClick={onNavigate}>Home</a>
       <button type="button" onClick={(event) => onFavoritesClick(event.currentTarget)}>Favoriten</button>
-      <span>Über das Projekt</span>
+      {onAboutClick
+        ? <button type="button" aria-haspopup="dialog" onClick={onAboutClick}>Über das Projekt</button>
+        : <span>Über das Projekt</span>}
+      <AccountActions />
     </nav>
     <div className="magic-header__actions">
       <button type="button" aria-label="Suche öffnen" onClick={(event) => onSearchClick(event.currentTarget)}>
@@ -34,9 +39,9 @@ export function SiteHeader({ onFavoritesClick, onSearchClick, onNavigate }) {
 
 const magicCards = [
   { title: 'Verzaubere mich!', description: 'Finde den perfekten Drink für deine Stimmung.', illustration: 'wand', frame: 'left' },
-  { title: 'Die Kammer der Zutaten', description: 'Welche Zutaten hast du gerade zur Hand?', illustration: 'potion', frame: 'level' },
-  { title: 'Magische Anlässe', description: 'Der passende Cocktail für jeden Moment.', illustration: 'candles', frame: 'right', href: '#occasions' },
-  { title: 'Magie ohne Promille', description: 'Alkoholfreie Drinks – aber ebenso zauberhaft.', illustration: 'leaf', frame: 'level', href: '#non-alcoholic' },
+  { title: 'Die Kammer der Zutaten', description: 'Welche Zutaten hast du gerade zur Hand?', illustration: 'potion', frame: 'level', href: import.meta.env.DEV ? paths.ingredients : undefined },
+  { title: 'Magische Anlässe', description: 'Der passende Cocktail für jeden Moment.', illustration: 'candles', frame: 'right', href: paths.occasions },
+  { title: 'Magie ohne Promille', description: 'Alkoholfreie Drinks – aber ebenso zauberhaft.', illustration: 'leaf', frame: 'level', href: paths['non-alcoholic'] },
 ]
 
 const levelFramePath = 'M48 9 L422 9 Q425 23 437 27 Q441 39 460 43 L460 158 Q444 161 438 174 Q425 178 421 191 L48 191 Q44 178 31 174 Q27 161 10 158 L10 43 Q28 39 32 27 Q44 23 48 9 Z'
@@ -372,6 +377,9 @@ export function OccasionSection({
 export function DrinkCard({
   drink,
   variant,
+  nameHeading: NameHeading = 'h3',
+  recipeNote,
+  alcoholStatusFallback = null,
   isFavorite = false,
   onToggleFavorite,
   onOpenRecipe,
@@ -383,7 +391,7 @@ export function DrinkCard({
       ? 'Alkoholhaltig'
       : classifiedAlcoholStatus === 'Non alcoholic'
         ? 'Alkoholfrei'
-        : null
+        : alcoholStatusFallback
 
   return (
     <article className={isElixir ? 'drink-card drink-card--elixir' : 'drink-card'}>
@@ -420,7 +428,7 @@ export function DrinkCard({
         </button>
       </div>
       <div className="drink-card__body">
-        <h3 className="drink-card__name">{drink.name}</h3>
+        <NameHeading className="drink-card__name">{drink.name}</NameHeading>
         {alcoholStatusLabel && (
           <p
             className={`drink-card__status${alcoholStatusLabel === 'Alkoholfrei' ? ' drink-card__status--alcohol-free' : ''}`}
@@ -428,6 +436,7 @@ export function DrinkCard({
             {alcoholStatusLabel}
           </p>
         )}
+        {recipeNote}
         {onOpenRecipe && (
           <button
             className="drink-card__recipe-action"

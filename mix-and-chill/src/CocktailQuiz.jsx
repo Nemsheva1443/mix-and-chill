@@ -1,13 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { getCocktailDetailsById } from './api/cocktailDb.js'
 import { acceptsEssence, quizCandidates } from './quizCatalog.js'
-import { DrinkCard, MagicFrame } from './HomeSections.jsx'
+import { AlchemyOrnament, DrinkCard, MagicFrame } from './HomeSections.jsx'
 
 const chapters = [
   { title: 'Kapitel I – Die Macht der Gefühle', question: 'Wie fühlst du dich heute?', options: ['Feierlaune', 'Abenteuerlustig', 'Romantisch', 'Entspannt'] },
   { title: 'Kapitel II – Das Geheimnis des Geschmacks', question: 'Welchen Geschmack bevorzugst du?', options: ['Süß & fruchtig', 'Frisch & spritzig', 'Sauer', 'Herb & würzig'] },
 ]
 const colors = ['gold', 'green', 'red', 'purple']
+const maxQuizResults = 7
+const resultTitles = {
+  Feierlaune: 'Elixiere der Lebensfreude',
+  Abenteuerlustig: 'Elixiere des Abenteuers',
+  Romantisch: 'Elixiere der Leidenschaft',
+  Entspannt: 'Elixiere der inneren Ruhe',
+}
 const tasteLabels = {
   Feierlaune: ['Konfetti im Kessel', 'Sprudel mit Größenwahn', 'Sauer macht Zauber', 'Der Tanz der Pfeffergeister'],
   Abenteuerlustig: ['Die verbotene Naschfrucht', 'Expedition Prickelbart', 'Der Fluch der Zitrone', 'Mutprobe mit Nachwürze'],
@@ -47,9 +54,9 @@ export default function CocktailQuiz({ onExit, onOpenRecipe, favorites, onToggle
       if (controller.signal.aborted || active.current !== controller) return
       const drinks = responses.flatMap((response, index) => {
         const drink = response.status === 'fulfilled' ? response.value : null
-        return drink?.id === ids[index] && drink.imageUrl && acceptsEssence(drink.alcoholicStatus, 'Überrasch mich') ? [drink] : []
+        return drink?.id === ids[index] && drink.imageUrl && acceptsEssence(drink.alcoholicStatus, selection[2]) ? [drink] : []
       })
-      setResults(drinks)
+      setResults(drinks.slice(0, maxQuizResults))
       const failed = responses.some((response) => response.status === 'rejected')
       setStatus(drinks.length ? (failed ? 'partial' : 'success') : (failed ? 'error' : 'empty'))
     } catch {
@@ -69,8 +76,8 @@ export default function CocktailQuiz({ onExit, onOpenRecipe, favorites, onToggle
   }
 
   return <section className="cocktail-quiz" aria-labelledby="quiz-title">
-    <h1 id="quiz-title" ref={heading} tabIndex={-1}>{step < 2 ? chapters[step].title : 'Cocktails – ' + answers[1]}</h1>
     {step < 2 ? <>
+      <h1 id="quiz-title" ref={heading} tabIndex={-1}>{chapters[step].title}</h1>
       <p className="quiz-question">{chapters[step].question}</p>
       <div className="quiz-options" role="group" aria-label={chapters[step].question}>
         {chapters[step].options.map((option, index) => <button key={option} type="button"
@@ -88,14 +95,21 @@ export default function CocktailQuiz({ onExit, onOpenRecipe, favorites, onToggle
           </span>
         </button>)}
       </div>
-    </> : <>
+    </> : <div className="quiz-results elixir-collection">
+      <div className="section-heading">
+        <div>
+          <p className="section-heading__overline">DIE MAGIE DEINER WAHL</p>
+          <h1 id="quiz-title" ref={heading} tabIndex={-1}>{resultTitles[answers[0]]}</h1>
+          <AlchemyOrnament />
+        </div>
+      </div>
       <p>Unsere redaktionelle Auswahl zu „{answers[0]}“ und „{answers[1]}“.</p>
-      <div className="cocktail-grid quiz-results" aria-busy={status === 'loading'}>
-        {results.map((drink) => <DrinkCard key={drink.id} drink={drink}
+      <div className="cocktail-grid" aria-busy={status === 'loading'}>
+        {results.map((drink) => <DrinkCard key={drink.id} drink={drink} variant="elixir"
           isFavorite={favorites.some((favorite) => favorite.id === drink.id)}
           onToggleFavorite={onToggleFavorite} onOpenRecipe={onOpenRecipe} />)}
       </div>
-    </>}
+    </div>}
     {status === 'loading' && <p role="status">Wir beschwören deinen Zaubertrank …</p>}
     {(status === 'empty' || status === 'error') && <p role="alert">{status === 'empty' ? 'Kein passender Cocktail mit geprüftem Alkoholstatus und Bild verfügbar.' : 'Der Cocktail konnte nicht geladen werden.'} Bitte versuche es erneut.</p>}
     {status === 'partial' && <p role="alert">Einige Cocktails konnten nicht geladen werden. Bitte versuche es erneut.</p>}

@@ -63,7 +63,7 @@ describe('magical homepage – approved Red phase', () => {
     const user = userEvent.setup()
     render(<App />)
     const link = screen.getByRole('link', { name: 'Magische Anlässe' })
-    expect(link).toHaveAttribute('href', '#occasions')
+    expect(link).toHaveAttribute('href', '/occasions')
     await user.click(link)
     expect(document.querySelector('.occasions-stage #occasions')).toBeVisible()
     const section = screen.getByRole('region', { name: 'Die Alchemie des Augenblicks' })
@@ -1251,7 +1251,7 @@ describe('approved homepage interactions', () => {
     const target = document.getElementById('occasions')
 
     expect(target).toBeNull()
-    expect(link).toHaveAttribute('href', '#occasions')
+    expect(link).toHaveAttribute('href', '/occasions')
     await user.click(link)
     expect(document.querySelector('.occasions-stage #occasions')).toBeVisible()
     await user.click(screen.getByRole('link', { name: 'Home' }))

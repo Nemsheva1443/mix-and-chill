@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mix &amp; Chill · Bild 5</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #100b08; color: #f0cd94; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100svh; display: grid; grid-template-rows: auto 1fr; }
+    button { font: inherit; cursor: pointer; min-height: 44px; }
+    button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    header { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .35rem clamp(.8rem, 4vw, 3rem); background: linear-gradient(110deg, #28180f, #100b08); border-bottom: 1px solid #a47743; }
+    .brand { white-space: nowrap; font: clamp(1.05rem, 3vw, 1.65rem) Georgia, serif; }
+    header button { border: 0; background: none; color: inherit; }
+    header button:hover { text-decoration: underline; }
+    main { position: relative; display: grid; overflow: hidden; min-height: 0; isolation: isolate; }
+    .scene { position: absolute; inset: 0; overflow: hidden; z-index: -1; container-type: size; }
+    .scene-art { position: absolute; left: 50%; top: 0; width: max(100cqw, 177.68cqh); aspect-ratio: 1672 / 941; transform: translateX(-50%); perspective: 1300px; }
+    .scene-art > img { display: block; width: 100%; }
+    .scene-art > .turned-ring {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(18% 66%, 35% 64%, 36% 81%, 21% 83%);
+      opacity: 0;
+    }
+    body:is([data-stage="trigger"], [data-stage="archive"]) .turned-ring { opacity: 1; }
+    .mirror-leaf {
+      position: absolute;
+      inset: 24.9% 17.9% 28% 44.65%;
+      overflow: hidden;
+      border: 2px solid #8a632f;
+      border-radius: 4% 3% 3% 4%;
+      background: #211a15;
+      box-shadow: inset 0 0 20px #000, 0 0 18px #241004;
+      transform-origin: right center;
+    }
+    .mirror-leaf::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: scaleX(-1);
+      background: linear-gradient(140deg, #a4a8a43b, transparent 37%, #06090b88 90%),
+        url("open-archive.png") 0 48% / 275% auto no-repeat;
+      filter: saturate(.62) brightness(.66);
+    }
+    .mirror-leaf::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 25px 6px #080708a0; }
+    .wing-cover { position: absolute; inset: 12.5% 6.4% 22.2% 83.3%; background: linear-gradient(99deg, #18100b, #0d0906 73%, #18100b); }
+    body[data-stage="archive"] .mirror-leaf { transform: rotateY(-100deg); opacity: 0; }
+    body[data-stage="archive"] .wing-cover { opacity: 0; }
+    .book {
+      position: relative;
+      align-self: end;
+      justify-self: center;
+      width: min(550px, calc(100% - 24px));
+      max-height: min(77svh, 570px);
+      overflow: auto;
+      margin: 0 0 clamp(14px, 4vh, 40px);
+      padding: 10px 12px 33px;
+      border: 2px solid #795034;
+      border-radius: 7% 7% 9% 9% / 5% 5% 4% 4%;
+      --binding:
+        repeating-linear-gradient(111deg, #0000 0 5px, #d4985529 6px, #0000 7px 12px),
+        radial-gradient(ellipse at 35% 12%, #745032, #2a1710 78%);
+      color: #302013;
+      --binding-shadow: inset 0 0 0 3px #be8d5c44, inset 0 0 14px #100905, 0 7px 0 #1c100b, 0 20px 34px #000d;
+      background: var(--binding);
+      box-shadow: var(--binding-shadow);
+      color-scheme: light;
+    }
+    .book-cover { display: none; }
+    .pages {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: min(370px, 62svh);
+      --paper:
+        radial-gradient(ellipse at 12% 94%, #69422054, transparent 26%),
+        radial-gradient(ellipse at 88% 13%, #84572d30, transparent 32%),
+        repeating-linear-gradient(17deg, transparent 0 5px, #784b2010 6px, transparent 7px 12px),
+        radial-gradient(ellipse at 6% 3%, #a8773e77, transparent 34%),
+        radial-gradient(ellipse at 97% 87%, #88603a66, transparent 36%),
+        repeating-linear-gradient(176deg, #6e402608 0 1px, transparent 2px 6px),
+        radial-gradient(ellipse at center, #f8edcf 12%, #e1bd8b 100%);
+    }
+    .pages::before {
+      content: "";
+      position: absolute;
+      inset: calc(100% - 3px) 2px auto;
+      height: 25px;
+      border-radius: 0 0 12px 9px;
+      background:
+        linear-gradient(90deg, #3f24115e, transparent 15% 44%, #5230198c 50%, transparent 58% 89%, #482b146b),
+        repeating-linear-gradient(178deg, #8e633b 0 1px, #c49a65 2px 3px, #dfbf8c 4px 5px);
+      box-shadow: 0 3px 4px #150b07a0;
+      pointer-events: none;
+    }
+    .pages::after {
+      content: "";
+      position: absolute;
+      inset: -5px -5px -25px;
+      border-radius: 10px;
+      background:
+        linear-gradient(135deg, #ae8751, #664628 55%, transparent 58%) top left,
+        linear-gradient(225deg, #ae8751, #664628 55%, transparent 58%) top right,
+        linear-gradient(45deg, #ae8751, #664628 55%, transparent 58%) bottom left,
+        linear-gradient(315deg, #ae8751, #664628 55%, transparent 58%) bottom right;
+      background-repeat: no-repeat;
+      background-size: 15px 15px;
+      pointer-events: none;
+    }
+    .page {
+      padding: clamp(19px, 4vw, 32px) clamp(14px, 3vw, 25px);
+      min-width: 0;
+      box-shadow: inset 0 0 18px #69401760, 0 3px #ab8152, 0 6px #d5ab73;
+      font-family: "Palatino Linotype", Palatino, Georgia, serif;
+    }
+    .page:first-child {
+      background: linear-gradient(90deg, transparent 78%, #57311477), var(--paper);
+      border-radius: 13% 25% 19% 10% / 5% 4% 3% 4%;
+    }
+    .page:last-child {
+      background: linear-gradient(90deg, #57311477, transparent 22%), var(--paper);
+      border-radius: 25% 13% 10% 19% / 4% 5% 4% 3%;
+    }
+    h1, h2 { font: normal 1em "Palatino Linotype", Palatino, Georgia, serif; margin: 0 0 .75rem; }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.55rem); font-style: italic; line-height: 1.03; color: #582a19; }
+    h1::first-letter { font-size: 1.25em; color: #802c22; }
+    h2 { font-size: clamp(1.3rem, 3vw, 1.65rem); }
+    p { line-height: 1.5; }
+    ul { list-style: none; padding: 0; margin: 0 0 .8rem; }
+    li { border-bottom: 1px solid #b18b5c66; }
+    .page button { border: 1px solid #86603b; border-radius: 4px; background: #f9eed8; color: #402615; padding: .45rem .7rem; }
+    .page li button { text-align: left; width: 100%; border: 0; background: transparent; padding-left: 0; }
+    .page li button[aria-current="true"] { font-weight: bold; text-decoration: underline; }
+    .page .primary { background: #452b1d; color: #fff0d4; }
+    .close-row { text-align: right; margin-bottom: .35rem; }
+    .page .close {
+      width: 73px;
+      height: 70px;
+      padding: 5px;
+      border: 1px solid #64201c;
+      border-radius: 47% 54% 46% 52% / 54% 44% 55% 46%;
+      background: radial-gradient(circle at 37% 27%, #ae5040, #76221f 62%, #451110);
+      box-shadow: inset 0 0 0 5px #691d1d, inset 0 0 0 6px #be655380, 1px 3px 4px #4e291a66;
+      color: #ffe4c2;
+      text-shadow: 0 1px #431110;
+      font-size: .79rem;
+      transform: rotate(7deg);
+    }
+    .page .close:hover { filter: brightness(1.15); }
+    .preview { width: min(100%, 220px); max-height: 125px; object-fit: cover; border-radius: 4px; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: no-preference) {
+      .turned-ring { transition: opacity 240ms ease-in-out; }
+      body[data-stage="trigger"] .turned-ring { transition-delay: 400ms; }
+      .mirror-leaf { transition: transform 1000ms cubic-bezier(.36,.07,.29,1), opacity 180ms 810ms; }
+      .wing-cover { transition: opacity 220ms; }
+      body[data-stage="archive"] .wing-cover { transition-delay: 700ms; }
+      .book.arriving {
+        animation: land-on-counter 2800ms both, show-binding 2800ms step-end both;
+      }
+      .book.arriving .book-cover {
+        position: absolute;
+        z-index: 1;
+        top: 50%;
+        left: 50%;
+        display: block;
+        width: min(56%, 330px);
+        height: 100%;
+        object-fit: contain;
+        filter: drop-shadow(0 10px 8px #0009);
+        transform-origin: 28% center;
+        pointer-events: none;
+        animation: open-cover 2800ms both;
+      }
+      .book.arriving .pages { animation: open-pages 2800ms both; }
+      @keyframes land-on-counter {
+        0% { opacity: 0; transform: translate(var(--mirror-x), var(--mirror-y)) rotate(-12deg) scale(.16); }
+        15% { opacity: 1; }
+        53%, 100% { opacity: 1; transform: none; }
+      }
+      @keyframes open-cover {
+        0%, 64% { transform: translate(-50%, -50%); }
+        82% { opacity: 1; transform: translate(-50%, -50%) perspective(620px) rotateY(-100deg); }
+        99%, 100% { opacity: 0; visibility: hidden; transform: translate(-50%, -50%) perspective(620px) rotateY(-175deg); }
+      }
+      @keyframes show-binding {
+        0% { background: transparent; border-color: transparent; box-shadow: none; }
+        84%, 100% { background: var(--binding); border-color: #795034; box-shadow: var(--binding-shadow); }
+      }
+      @keyframes open-pages {
+        0%, 75% { visibility: hidden; opacity: 0; transform: scaleX(.55); }
+        76% { visibility: visible; }
+        100% { opacity: 1; transform: scaleX(1); }
+      }
+    }
+    @media (max-width: 570px) {
+      .scene-art { width: 125cqw; left: 47%; top: 6%; }
+      .pages { grid-template-columns: 1fr; min-height: 0; }
+      .page:first-child, .page:last-child { background: var(--paper); }
+      .book { max-height: 68svh; }
+    }
+  </style>
+</head>
+<body data-stage="closed">
+  <header>
+    <span class="brand">Mix &amp; Chill</span>
+    <nav aria-label="Konto"><button type="button" id="toggle-book" aria-controls="book" aria-expanded="false">Mein Rezeptbuch</button></nav>
+  </header>
+  <main>
+    <div class="scene" aria-hidden="true">
+      <div class="scene-art">
+        <img src="open-archive.png" alt="">
+        <img class="turned-ring" src="turned-ring.png" alt="">
+        <div class="wing-cover"></div>
+        <div class="mirror-leaf"></div>
+      </div>
+    </div>
+    <section class="book" id="book" aria-labelledby="book-title" hidden>
+      <img class="book-cover" src="closed-grimoire.png" alt="">
+      <div class="pages">
+        <div class="page">
+          <h1 id="book-title" tabindex="-1">Mein Rezeptbuch</h1>
+          <h2 id="list-title">Meine Favoriten</h2>
+          <p id="empty">Dein Rezeptbuch ist noch leer.</p>
+          <ul id="recipes" aria-labelledby="list-title"></ul>
+          <button type="button" id="change-list" class="primary">Cocktails entdecken</button>
+        </div>
+        <div class="page">
+          <div class="close-row"><button type="button" class="close" id="close-book">Schließen</button></div>
+          <div id="recipe" hidden>
+            <img class="preview" id="recipe-image" alt="">
+            <h2 id="recipe-title" tabindex="-1"></h2>
+            <p id="ingredients"></p>
+            <p id="preparation"></p>
+            <button type="button" id="bookmark" aria-pressed="false">Merken</button>
+          </div>
+          <p id="select-hint">Wähle einen Cocktail aus, um das Rezept zu lesen.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const get = id => document.getElementById(id)
+    const cocktails = [
+      { name: 'Old Fashioned', file: '11001-old-fashioned.webp', ingredients: 'Whiskey, Zucker, Angostura, Wasser, Orangenzeste', preparation: 'Zucker, Bitter und etwas Wasser verrühren. Whiskey und Eis dazugeben, umrühren und mit Orangenzeste garnieren.' },
+      { name: 'Negroni', file: '11003-negroni.webp', ingredients: 'Gin, Campari, roter Wermut, Orange', preparation: 'Gin, Campari und Wermut auf Eis verrühren. Mit Orange garnieren.' },
+      { name: 'Margarita', file: '11007-margarita.webp', ingredients: 'Tequila, Triple Sec, Limettensaft, Salz', preparation: 'Tequila, Triple Sec und Limettensaft mit Eis shaken. In ein gekühltes Glas mit Salzrand abseihen.' }
+    ]
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const favorites = new Set()
+    let catalog = false
+    let selected
+    let timers = []
+
+    function render() {
+      const entries = catalog ? cocktails : cocktails.filter(drink => favorites.has(drink))
+      get('list-title').textContent = catalog ? 'Cocktails entdecken' : 'Meine Favoriten'
+      get('change-list').textContent = catalog ? 'Meine Favoriten' : 'Cocktails entdecken'
+      get('empty').hidden = entries.length > 0
+      get('recipes').replaceChildren(...entries.map(drink => {
+        const item = document.createElement('li')
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = drink.name
+        if (drink === selected) button.setAttribute('aria-current', 'true')
+        button.addEventListener('click', () => {
+          selected = drink
+          render()
+          get('recipe-title').focus()
+        })
+        item.append(button)
+        return item
+      }))
+      get('recipe').hidden = !selected
+      get('select-hint').hidden = Boolean(selected) || entries.length === 0
+      if (!selected) return
+      get('recipe-title').textContent = selected.name
+      get('recipe-image').src = '../../public/images/elixirs/' + selected.file
+      get('ingredients').textContent = selected.ingredients
+      get('preparation').textContent = selected.preparation
+      const saved = favorites.has(selected)
+      get('bookmark').textContent = saved ? 'Gemerkt' : 'Merken'
+      get('bookmark').setAttribute('aria-pressed', saved)
+    }
+
+    function revealBook(animate) {
+      document.body.dataset.stage = 'archive'
+      const book = get('book')
+      book.classList.remove('arriving')
+      book.hidden = false
+      if (animate) {
+        const mirror = document.querySelector('.scene-art').getBoundingClientRect()
+        const landing = book.getBoundingClientRect()
+        book.style.setProperty('--mirror-x', (mirror.left + mirror.width * .635 - landing.left - landing.width / 2) + 'px')
+        book.style.setProperty('--mirror-y', (mirror.top + mirror.height * .49 - landing.top - landing.height / 2) + 'px')
+        book.classList.add('arriving')
+      }
+      if (!animate) get('book-title').focus({ preventScroll: true })
+    }
+
+    function closeBook() {
+      timers.forEach(clearTimeout)
+      timers = []
+      document.body.dataset.stage = 'closed'
+      get('book').hidden = true
+      get('toggle-book').setAttribute('aria-expanded', 'false')
+      get('toggle-book').focus()
+    }
+
+    get('toggle-book').addEventListener('click', () => {
+      if (get('toggle-book').getAttribute('aria-expanded') === 'true') {
+        closeBook()
+        return
+      }
+      get('toggle-book').setAttribute('aria-expanded', 'true')
+      catalog = false
+      selected = undefined
+      render()
+      if (motion.matches) {
+        revealBook(false)
+        return
+      }
+      document.body.dataset.stage = 'trigger'
+      timers = [
+        setTimeout(() => { document.body.dataset.stage = 'archive' }, 1800),
+        setTimeout(() => revealBook(true), 2800)
+      ]
+    })
+    motion.addEventListener('change', () => {
+      if (motion.matches && get('toggle-book').getAttribute('aria-expanded') === 'true' && get('book').hidden) {
+        timers.forEach(clearTimeout)
+        timers = []
+        revealBook(false)
+      }
+    })
+    get('book').addEventListener('animationend', event => {
+      if (event.animationName === 'open-pages' && !get('book').hidden && document.activeElement === get('toggle-book')) {
+        get('book-title').focus({ preventScroll: true })
+      }
+    })
+    get('close-book').addEventListener('click', closeBook)
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && get('toggle-book').getAttribute('aria-expanded') === 'true') closeBook()
+    })
+    get('change-list').addEventListener('click', () => {
+      catalog = !catalog
+      selected = undefined
+      render()
+    })
+    get('bookmark').addEventListener('click', () => {
+      if (favorites.has(selected)) {
+        favorites.delete(selected)
+        if (!catalog) selected = undefined
+      } else {
+        favorites.add(selected)
+      }
+      render()
+      if (!selected) get('change-list').focus()
+    })
+  </script>
+</body>
+</html>

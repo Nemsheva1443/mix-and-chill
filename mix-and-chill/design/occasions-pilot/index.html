@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Magische Anlässe · Design-Pilot</title>
+  <link rel="stylesheet" href="../../src/AntiquePlaque.css">
+  <link rel="stylesheet" href="./pilot.css">
+</head>
+<body>
+  <main>
+    <section class="hall" aria-labelledby="hall-title">
+      <h1 class="visually-hidden" id="hall-title">Magische Anlässe – Der Saal der Einladungen</h1>
+      <div class="artwork"><img src="./hall.png" alt="" width="1199" height="1312"></div>
+      <div class="occasions" role="group" aria-label="Anlass auswählen"></div>
+    </section>
+    <section class="gallery" aria-labelledby="gallery-title">
+      <button class="antique-plaque gallery-action gallery-back" id="back" type="button"><span aria-hidden="true">←</span>Zurück</button>
+      <h2 id="gallery-title">Die Sammlung der Elixiere</h2>
+      <div class="ornament" aria-hidden="true">❧</div>
+      <p class="visually-hidden" role="status" id="selection-status"></p>
+      <ul class="drinks"></ul>
+      <footer class="gallery-base"><button class="antique-plaque gallery-action" id="reset" type="button">Auswahl zurücksetzen</button></footer>
+    </section>
+  </main>
+  <dialog aria-labelledby="recipe-title">
+    <form method="dialog"><button class="plaque" aria-label="Rezept schließen">Schließen</button></form>
+    <h2 id="recipe-title"></h2>
+    <div id="recipe" aria-live="polite"></div>
+  </dialog>
+  <script type="module" src="./pilot.js"></script>
+</body>
+</html>

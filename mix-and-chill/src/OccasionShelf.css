@@ -1,0 +1,396 @@
+.occasion-shelf {
+  --hall: url('/images/occasions/magische-anlaesse-regal.png');
+  --inlay: url('/images/occasions/magische-anlaesse-ablage.png');
+  --color-gold-text: #ebca93;
+  position: relative;
+  max-width: 1920px;
+  margin-inline: auto;
+  container-type: inline-size;
+  color: var(--color-gold-text);
+  font-family: var(--font-display);
+}
+
+.occasion-shelf__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.occasion-shelf :focus-visible {
+  outline: 2px solid #ffe3a2;
+  outline-offset: 2px;
+}
+
+.occasion-shelf__hall {
+  position: relative;
+  height: 68.89cqw;
+  overflow: clip;
+}
+
+.occasion-shelf__hall img {
+  position: absolute;
+  inset: 0 0 auto;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.occasion-shelf__hotspots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.occasion-shelf__hotspots button {
+  position: absolute;
+  pointer-events: auto;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.occasion-shelf__hotspots button::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 20%;
+  border-radius: 7px;
+}
+
+.occasion-shelf__hotspots [aria-pressed='true']::after {
+  box-shadow: 0 0 16px #a5e5aa80, inset 0 0 12px #a5e5aa45;
+}
+
+.occasion-shelf__navigation {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  height: 10cqw;
+  pointer-events: none;
+}
+
+.occasion-shelf__navigation .magic-header {
+  position: relative;
+  display: block;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.occasion-shelf__navigation .magic-header nav {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.occasion-shelf__navigation :is(.magic-brand, nav a, nav button) {
+  position: absolute;
+  top: 5.17cqw;
+  left: var(--nav-left);
+  width: var(--nav-width);
+  height: max(44px, 3.75cqw);
+  transform: translateY(-50%);
+  overflow: hidden;
+  color: transparent;
+  border-radius: 6px;
+  pointer-events: auto;
+  text-decoration: none;
+}
+
+.occasion-shelf__navigation .magic-brand { --nav-left: 8%; --nav-width: 24%; z-index: 1; }
+.occasion-shelf__navigation nav a { --nav-left: 60.2%; --nav-width: 6.3%; }
+.occasion-shelf__navigation nav button:nth-child(2) { --nav-left: 68.2%; --nav-width: 8.4%; }
+.occasion-shelf__navigation nav button:nth-child(3) { --nav-left: 78.4%; --nav-width: 14%; }
+
+.occasion-shelf__navigation :is(.magic-menu-toggle, .magic-header__actions) { display: none; }
+.occasion-shelf__selector { display: none; }
+
+@media (hover: hover) {
+  .occasion-shelf__navigation :is(a, button):hover {
+    color: transparent;
+    box-shadow: inset 0 -2px 0 #e9c185ba, inset 0 -11px 16px -12px #f4c57c99;
+  }
+  .occasion-shelf__hotspots button:hover::after {
+    box-shadow: inset 0 0 0 1px #e9c185, 0 0 12px #f4c57c99;
+  }
+  .occasion-shelf__recipe:hover .occasion-shelf__glass { filter: brightness(1.13) drop-shadow(0 0 5px #f3cb7866); }
+}
+
+.occasion-shelf__gallery {
+  position: relative;
+  isolation: isolate;
+  height: 40.53cqw;
+  background: var(--hall) center bottom / 100% auto no-repeat;
+}
+
+.occasion-shelf__architecture {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.occasion-shelf__architecture::before {
+  content: '';
+  position: absolute;
+  inset: -15% 0 auto;
+  height: 114.4%;
+  background: var(--inlay) center / 100% 100% no-repeat;
+  mask-image:
+    linear-gradient(90deg, transparent 9%, #000 14.5% 85.7%, transparent 90%),
+    linear-gradient(180deg, transparent 13%, #000 15.4% 64.35%, transparent 66%);
+  mask-composite: intersect;
+}
+
+.occasion-shelf__heading {
+  position: absolute;
+  inset: 3.2% 5% auto;
+  text-align: center;
+}
+
+.occasion-shelf__heading h2 {
+  margin: 0;
+  font: italic 400 3.65cqw / 1.06 var(--font-display);
+  text-shadow: 0 2px 6px #000;
+}
+
+.occasion-shelf__ornament {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1cqw;
+  font-size: 2.1cqw;
+}
+
+.occasion-shelf__ornament::before,
+.occasion-shelf__ornament::after {
+  content: '';
+  width: 7cqw;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b78a52);
+}
+
+.occasion-shelf__ornament::after { transform: scaleX(-1); }
+
+.occasion-shelf__feedback {
+  position: absolute;
+  inset: 25% 12% auto;
+  text-align: center;
+}
+
+.occasion-shelf__drinks {
+  position: absolute;
+  inset: 0 8%;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.occasion-shelf__drink { position: relative; min-width: 0; }
+
+.occasion-shelf__recipe {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+.occasion-shelf__recipe:focus-visible { outline: none; }
+.occasion-shelf__recipe:focus-visible .occasion-shelf__name { outline: 2px solid #ffe3a2; outline-offset: 2px; }
+
+.occasion-shelf__object {
+  position: absolute;
+  inset: auto 0 50%;
+  height: var(--glass-height);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.occasion-shelf__glass {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.occasion-shelf__shadow {
+  position: absolute;
+  inset: auto auto 48.5% 50%;
+  width: var(--glass-shadow);
+  height: 3.2%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse, #120803ec 8%, #140b07a0 39%, transparent 72%);
+}
+
+.occasion-shelf__name {
+  position: absolute;
+  top: 53.1%;
+  left: 3%;
+  width: 73%;
+  min-height: max(28px, 2.25cqw);
+  display: grid;
+  place-items: center;
+  padding: .5cqw;
+  font-size: max(14px, 1.2cqw);
+  line-height: 1.05;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.occasion-shelf__favorite {
+  position: absolute;
+  top: calc(53.1% + 3px);
+  right: 3%;
+  width: 18%;
+  min-width: 24px;
+  aspect-ratio: 1;
+  border: 1px solid #a47746;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 22%, #6f5638, #342519 52%, #20160f);
+  box-shadow: inset 0 0 0 2px #342519, 0 2px 3px #160c08;
+  color: #edc383;
+  font: inherit;
+  font-size: max(16px, 1.35cqw);
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.occasion-shelf__favorite:is(:hover, [aria-pressed='true']) { color: #ffe3a2; background: #483122; }
+
+.occasion-shelf__actions {
+  position: absolute;
+  inset: 70% 9% auto;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.occasion-shelf__actions button,
+.occasion-shelf__about button { min-height: 44px; padding: 6px 15px; cursor: pointer; }
+
+.occasion-shelf__about {
+  width: min(33rem, calc(100% - 32px));
+  padding: 22px;
+  border: 2px solid #a47746;
+  background: #0c2118;
+  color: var(--color-gold-text);
+}
+.occasion-shelf__about::backdrop { background: #050a08c9; }
+
+@media (max-width: 1099px) {
+  .occasion-shelf__gallery { height: auto; background: #0e1912; }
+  .occasion-shelf__architecture { display: none; }
+  .occasion-shelf__heading {
+    position: static;
+    padding: 22px 12px 12px;
+    background: var(--inlay) center 15% / 100% auto;
+  }
+  .occasion-shelf__heading h2 { font-size: clamp(24px, 4.8cqw, 42px); }
+  .occasion-shelf__ornament { font-size: 22px; }
+  .occasion-shelf__feedback { position: static; padding: 0 12px; }
+  .occasion-shelf__feedback:empty { display: none; }
+  .occasion-shelf__drinks {
+    --row-height: clamp(255px, 35cqw, 320px);
+    position: relative;
+    inset: auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: var(--row-height);
+    padding-inline: 8%;
+    background: url('/images/occasions/magische-anlaesse-regalebene.png')
+      center top / 100% var(--row-height) repeat-y;
+  }
+  .occasion-shelf__object { bottom: 18.5%; height: calc(var(--glass-height) * 1.72); }
+  .occasion-shelf__shadow { bottom: 17%; }
+  .occasion-shelf__name {
+    top: 82%;
+    width: calc(94% - 44px);
+    min-height: 44px;
+    padding: 4px 6px;
+    font-size: 16px;
+  }
+  .occasion-shelf__favorite {
+    top: 82%;
+    min-width: 44px;
+    width: 44px;
+  }
+  .occasion-shelf__actions {
+    position: relative;
+    inset: auto;
+    min-height: max(100px, 16cqw);
+    padding: 14px 8% 32px;
+    align-content: start;
+    background: var(--hall) center bottom / 100% 720.88% no-repeat #26170d;
+  }
+}
+
+@media (max-width: 760px) {
+  .occasion-shelf__navigation { position: relative; height: auto; pointer-events: auto; }
+  .occasion-shelf__navigation .magic-header {
+    display: flex;
+    padding: 6px 12px;
+    background: url('/images/occasions/magische-anlaesse-regalebene.png') center bottom / 100% auto #32271e;
+  }
+  .occasion-shelf__navigation .magic-header nav { position: static; display: none; background: #160f09; }
+  .occasion-shelf__navigation .magic-header nav.is-open { display: flex; gap: 4px 12px; }
+  .occasion-shelf__navigation .magic-header .magic-menu-toggle { display: inline-flex; }
+  .occasion-shelf__navigation .magic-header__actions { display: flex; }
+  .occasion-shelf__navigation :is(.magic-brand, nav a, nav button) {
+    position: static;
+    width: auto;
+    height: auto;
+    transform: none;
+    color: inherit;
+  }
+  .occasion-shelf__navigation :is(a, button):hover { color: #ffe3a2; }
+  .occasion-shelf__hall { height: 60.29cqw; }
+  .occasion-shelf__hall img { margin-top: -8.6cqw; }
+  .occasion-shelf__hotspots { inset: -8.6cqw 0 0; }
+  .occasion-shelf__drinks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 550px) {
+  .occasion-shelf__hotspots { display: none; }
+  .occasion-shelf__selector {
+    display: grid;
+    gap: 4px;
+    padding: 12px 9%;
+    background: #241a12;
+  }
+  .occasion-shelf__selector select {
+    min-height: 44px;
+    width: 100%;
+    border: 1px solid #a47746;
+    border-radius: 5px;
+    padding: 6px 10px;
+    background: #10261b;
+    color: inherit;
+    font: inherit;
+  }
+  .occasion-shelf__drinks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 340px) {
+  .occasion-shelf__navigation .magic-header { gap: 4px; }
+  .occasion-shelf__navigation .magic-brand { font-size: 17px; gap: 4px; }
+  .occasion-shelf__navigation .magic-brand svg { width: 22px; }
+  .occasion-shelf__drinks { grid-template-columns: minmax(0, 1fr); }
+}
+
+.occasion-shelf__feedback--alongside {
+  inset: auto 9% 9%;
+  font-size: 14px;
+}

@@ -1,6 +1,6 @@
 import { classifyAlcoholStatus } from './alcoholStatus.js'
 
-// IDs, glassware, images and alcohol status verified via lookup.php on 2026-12-17.
+// IDs, glassware, images and alcohol status verified via TheCocktailDB lookup.php.
 // The fruit selection uses API recipes with glassware and a photo URL.
 // Mood/taste tags are editorial choices, not TheCocktailDB properties.
 const catalog = [
@@ -24,6 +24,14 @@ const catalog = [
   { id: '11728', mood: 'Abenteuerlustig', taste: 'Herb & würzig', alcohol: 'Alcoholic' },
   { id: '11008', mood: 'Romantisch', taste: 'Herb & würzig', alcohol: 'Alcoholic' },
   { id: '17212', mood: 'Feierlaune', taste: 'Herb & würzig', alcohol: 'Alcoholic' },
+  { id: '178325', mood: 'Feierlaune', taste: 'Frisch & spritzig', alcohol: 'Alcoholic' },
+  { id: '13621', mood: 'Feierlaune', taste: 'Süß & fruchtig', alcohol: 'Alcoholic' },
+  { id: '17211', mood: 'Abenteuerlustig', taste: 'Herb & würzig', alcohol: 'Alcoholic' },
+  { id: '11202', mood: 'Abenteuerlustig', taste: 'Sauer', alcohol: 'Alcoholic' },
+  { id: '17197', mood: 'Romantisch', taste: 'Frisch & spritzig', alcohol: 'Alcoholic' },
+  { id: '17196', mood: 'Romantisch', taste: 'Sauer', alcohol: 'Alcoholic' },
+  { id: '178345', mood: 'Entspannt', taste: 'Herb & würzig', alcohol: 'Alcoholic' },
+  { id: '12710', mood: 'Entspannt', taste: 'Süß & fruchtig', alcohol: 'Non alcoholic' },
 ]
 
 export function acceptsEssence(value, essence) {

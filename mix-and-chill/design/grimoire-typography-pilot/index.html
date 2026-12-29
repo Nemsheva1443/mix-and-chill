@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Das Grimoire der Elixiere · Mix &amp; Chill</title>
+  <link rel="stylesheet" href="./book.css">
+  <script type="module" src="./pilot-auth.jsx"></script>
+</head>
+<body data-stage="reading">
+  <div id="pilot-session" class="pilot-session"></div>
+  <header id="pilot-header" hidden>
+    <div class="brand-group">
+      <span class="brand">Mix &amp; Chill</span>
+      <details class="section-menu" id="section-menu">
+        <summary aria-label="Menü öffnen oder schließen">
+          <span class="hamburger" aria-hidden="true"></span>
+        </summary>
+        <nav aria-label="Hauptnavigation">
+          <a href="/">Home</a>
+          <a href="/occasions">Magische Anlässe</a>
+          <a href="/ingredients">Die Kammer der Zutaten</a>
+          <a href="/non-alcoholic">Magie ohne Promille</a>
+        </nav>
+      </details>
+    </div>
+    <nav class="account-nav" aria-label="Rezeptbuch und Konto">
+      <button type="button" id="toggle-book" aria-controls="book" aria-expanded="true">Mein Rezeptbuch</button>
+      <span class="account-monogram" id="account-monogram" hidden></span>
+      <button type="button" id="session-toggle">Abmelden</button>
+    </nav>
+    <p class="session-error" id="session-error" role="alert" hidden>Abmeldung fehlgeschlagen. Bitte versuche es erneut.</p>
+  </header>
+  <main id="pilot-cabinet" hidden>
+    <div class="scene" aria-hidden="true">
+      <div class="scene-art">
+        <img src="../bild-5/open-archive.png" alt="">
+        <img class="turned-ring" src="../bild-5/turned-ring.png" alt="">
+        <div class="wing-cover"></div>
+        <div class="mirror-leaf"></div>
+        <img class="reading-backdrop" src="./reading-archive.png" alt="">
+      </div>
+    </div>
+    <section class="book" id="book" aria-labelledby="book-title">
+      <img class="book-cover" src="../bild-5/closed-grimoire.png" alt="">
+      <div class="pages">
+        <section class="page contents" aria-labelledby="list-title">
+          <h1 id="book-title" tabindex="-1">Das Grimoire der Elixiere</h1>
+          <p class="book-owner" id="book-owner" hidden></p>
+          <div class="ink-rule" aria-hidden="true">❦</div>
+          <h2 id="list-title">Meine Favoriten</h2>
+          <p id="empty" hidden>Dein Rezeptbuch ist noch leer.</p>
+          <ul id="recipes" aria-labelledby="list-title"></ul>
+        </section>
+        <div class="page recipe-page">
+          <div class="close-row"><button type="button" class="close" id="close-book">Schließen</button></div>
+          <article id="recipe" aria-labelledby="recipe-title">
+            <h2 id="recipe-title" tabindex="-1"></h2>
+            <img class="preview" id="recipe-image" alt="" width="220" height="125">
+            <h3>Zutaten</h3>
+            <ul id="ingredients"></ul>
+            <h3>Zubereitung</h3>
+            <p id="preparation"></p>
+            <div class="recipe-actions">
+              <button type="button" id="bookmark">Favorit entfernen</button>
+              <img class="botanical" id="botanical" src="./lime-study.png" alt="" width="110" height="70">
+            </div>
+          </article>
+          <p id="select-hint" hidden>Wähle einen Cocktail aus, um das Rezept zu lesen.</p>
+          <p class="sr-only" id="status" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

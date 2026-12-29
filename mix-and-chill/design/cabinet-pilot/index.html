@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Früchte &amp; Beeren · Schrankpilot</title>
+  <style>
+    @font-face {
+      font-family: Newsreader;
+      src: url("../../public/fonts/newsreader-latin.woff2") format("woff2");
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #020704; color: #ebca93; font-family: Newsreader, Georgia, serif; }
+    .scene { display: block; width: 100%; height: auto; }
+    .table {
+      position: relative;
+      display: flow-root;
+      background: linear-gradient(180deg, #180e0766, #190e0655),
+        url("table-extension.png") center top / cover;
+      padding: 0 max(12px, 4vw) clamp(36px, 7vw, 110px);
+    }
+    .table::before {
+      position: absolute;
+      inset: -1px 0 auto;
+      block-size: clamp(12px, 2vw, 32px);
+      background: url("../../src/assets/ingredients/alchemist-final-title-v3.png") center bottom / 100% 12000% no-repeat;
+      transform: scaleY(-1);
+      mask-image: linear-gradient(to top, black, transparent);
+      pointer-events: none;
+      content: "";
+    }
+    .cabinet {
+      container-type: inline-size;
+      position: relative;
+      width: min(100%, 1460px);
+      margin-inline: auto;
+    }
+    .crown {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 103%;
+      height: 24cqw;
+      margin: -3.4cqw -1.5% -4.1cqw;
+      pointer-events: none;
+    }
+    .case {
+      position: relative;
+      padding: clamp(18px, 3cqw, 42px) clamp(8px, 2cqw, 28px) clamp(16px, 2cqw, 28px);
+      border: clamp(4px, 1cqw, 16px) ridge #583616;
+      border-bottom-width: clamp(10px, 2cqw, 28px);
+      border-radius: 0 0 4px 4px;
+      background: linear-gradient(#140a04e0, #241107d4), url("table-extension.png") center / cover;
+      box-shadow: inset 0 0 0 1px #80562d, 0 18px 22px -11px #080301, 0 4px 5px #090300;
+    }
+    h1 { margin: 0 0 12px; text-align: center; font-size: clamp(25px, 3vw, 44px); font-weight: 500; }
+    label { display: grid; width: min(20rem, 100%); gap: 5px; margin: 0 auto 15px; }
+    input {
+      width: 100%; min-height: 36px; border: 1px solid #936232; border-radius: 2px;
+      background: #06160e; color: #ebca93; padding: 6px 10px; font: inherit;
+    }
+    .drawers {
+      display: grid; gap: 5px 7px; grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
+      margin: 0; padding: 0; list-style: none;
+    }
+    .drawer {
+      min-height: clamp(63px, 7vw, 106px);
+      display: grid; place-items: center;
+      padding: 5px 21% 15%;
+      background: url("drawer-front.png") center / 100% 100% no-repeat;
+      text-align: center; font-size: clamp(12px, 1.25vw, 18px);
+      line-height: 1; overflow-wrap: anywhere;
+    }
+    .drawer--long { padding-inline: 17%; font-size: clamp(11px, 1.05vw, 15px); }
+    @container (min-width: 325px) { .drawers { --columns: 2; } }
+    @container (min-width: 620px) { .drawers { --columns: 3; } }
+    @container (min-width: 835px) { .drawers { --columns: 4; } }
+    @container (min-width: 1070px) { .drawers { --columns: 5; } }
+    @container (min-width: 1290px) { .drawers { --columns: 6; } }
+    footer { padding: 12px; text-align: center; }
+  </style>
+</head>
+<body>
+  <img class="scene" src="../../src/assets/ingredients/alchemist-final-title-v3.png" width="1670" height="942"
+    alt="Der Alchemist hinter einem Arbeitstisch mit sechs Bronzetabletts">
+  <main class="table">
+    <article class="cabinet" aria-labelledby="category-title">
+      <img class="crown" src="cabinet-crown.png" alt="">
+      <div class="case">
+        <h1 id="category-title">Früchte &amp; Beeren</h1>
+        <label>Zutaten suchen <input type="search" readonly></label>
+        <ul class="drawers">
+          <li class="drawer">Ananas</li>
+          <li class="drawer">Apfel</li>
+          <li class="drawer">Banane</li>
+          <li class="drawer">Beeren</li>
+          <li class="drawer">Erdbeeren</li>
+          <li class="drawer">Kirsche</li>
+          <li class="drawer">Limette</li>
+          <li class="drawer">Limettenschale</li>
+          <li class="drawer drawer--long">Maraschinokirsche</li>
+          <li class="drawer">Orange</li>
+          <li class="drawer">Orangenschale</li>
+          <li class="drawer">Weintrauben</li>
+          <li class="drawer">Zitrone</li>
+          <li class="drawer">Zitronenschale</li>
+          <li class="drawer">Himbeeren</li>
+          <li class="drawer">Brombeeren</li>
+          <li class="drawer">Heidelbeeren</li>
+          <li class="drawer">Pfirsich</li>
+        </ul>
+      </div>
+    </article>
+  </main>
+  <footer>Visueller Pilot · Früchte &amp; Beeren</footer>
+</body>
+</html>

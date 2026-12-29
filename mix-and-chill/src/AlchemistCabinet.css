@@ -1,0 +1,388 @@
+.alchemist-worktop {
+  position: relative;
+  padding: clamp(2px, 0.3vw, 6px) max(12px, 4vw) clamp(36px, 7vw, 110px);
+  background: linear-gradient(180deg, #180e0766, #190e0655),
+    url('./assets/ingredients/table-extension.png') center top / cover;
+}
+
+.alchemist-worktop::before {
+  position: absolute;
+  inset: -1px 0 auto;
+  block-size: clamp(12px, 2vw, 32px);
+  background: var(--scene-image) center bottom / 100% 12000% no-repeat;
+  transform: scaleY(-1);
+  mask-image: linear-gradient(to top, black, transparent);
+  pointer-events: none;
+  content: '';
+}
+
+.alchemist-cabinet {
+  container-type: inline-size;
+  position: relative;
+  inline-size: min(100%, 1460px);
+  margin-inline: auto;
+  text-align: center;
+  color: var(--elixir-text);
+}
+
+.alchemist-cabinet__crown {
+  position: relative;
+  z-index: 1;
+  display: block;
+  inline-size: 103%;
+  block-size: 24cqw;
+  margin: 0 -1.5% -4.1cqw;
+  pointer-events: none;
+}
+
+.alchemist-cabinet__case {
+  position: relative;
+  padding: clamp(18px, 3cqw, 42px) clamp(8px, 2cqw, 28px) clamp(16px, 2cqw, 28px);
+  border: clamp(4px, 1cqw, 16px) ridge #583616;
+  border-bottom-width: clamp(10px, 2cqw, 28px);
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(#140a04e0, #241107d4),
+    url('./assets/ingredients/table-extension.png') center / cover;
+  box-shadow: inset 0 0 0 1px #80562d, 0 18px 22px -11px #080301, 0 4px 5px #090300;
+}
+
+.alchemist-cabinet :is(h2, h3) {
+  margin: 0 0 12px;
+  font: 500 clamp(1.5625rem, 3vw, 2.75rem) / 1.1 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.alchemist-cabinet h3 {
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+}
+
+.alchemist-cabinet__search {
+  display: grid;
+  inline-size: min(20rem, 100%);
+  gap: 5px;
+  margin: 0 auto 15px;
+  text-align: start;
+  font-family: var(--font-display);
+}
+
+.alchemist-cabinet__search input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--elixir-contour);
+  border-radius: 2px;
+  background: #06160e;
+  color: inherit;
+  color-scheme: dark;
+  font: inherit;
+}
+
+.alchemist-cabinet :is(h2, button, input):focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+}
+
+.alchemist-cabinet__status {
+  margin: 0 0 var(--space-3);
+}
+
+.alchemist-cabinet__group + .alchemist-cabinet__group {
+  margin-block-start: var(--space-5);
+}
+
+.alchemist-cabinet__drawers {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
+  gap: 5px 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alchemist-drawer {
+  display: grid;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.alchemist-drawer__face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-block-size: clamp(63px, 7vw, 106px);
+  padding: 5px 19% calc(16% - 5px);
+  background: url('./assets/ingredients/drawer-front.png') center / 100% 100% no-repeat;
+  font: 500 clamp(0.75rem, 1.25vw, 1.125rem) / 1.08 var(--font-display);
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition: translate 160ms ease, filter 160ms ease;
+}
+
+.alchemist-drawer__face--long {
+  min-block-size: clamp(72px, 7vw, 106px);
+  padding-inline: 17%;
+  font-size: clamp(0.75rem, 1.05vw, 0.9375rem);
+}
+
+.alchemist-drawer__face > span:first-child {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.alchemist-drawer__check {
+  position: absolute;
+  inset: 14% 12% auto auto;
+  color: #b6f5cf;
+  visibility: hidden;
+}
+
+@media (hover: hover) {
+  .alchemist-drawer:not([aria-pressed='true']):hover .alchemist-drawer__face {
+    translate: 0 1px;
+    filter: drop-shadow(0 1px 2px #c99752);
+  }
+}
+
+.alchemist-drawer[aria-pressed='true'] .alchemist-drawer__face {
+  translate: 0 2px;
+  filter: drop-shadow(0 1px 2px #46b17b);
+}
+
+.alchemist-drawer[aria-pressed='true'] .alchemist-drawer__check {
+  visibility: visible;
+}
+
+.alchemist-drawer-filler {
+  display: var(--filler-display, none);
+  opacity: 0.76;
+}
+
+.alchemist-drawer-filler .alchemist-drawer__face {
+  block-size: 100%;
+}
+
+@container (min-width: 325px) {
+  .alchemist-cabinet__drawers { --columns: 2; }
+  .alchemist-drawer-filler { --filler-display: var(--filler-2); }
+}
+
+@container (min-width: 620px) {
+  .alchemist-cabinet__drawers { --columns: 3; }
+  .alchemist-drawer-filler { --filler-display: var(--filler-3); }
+}
+
+@container (min-width: 835px) {
+  .alchemist-cabinet__drawers { --columns: 4; }
+  .alchemist-drawer-filler { --filler-display: var(--filler-4); }
+}
+
+@container (min-width: 1070px) {
+  .alchemist-cabinet__drawers { --columns: 5; }
+  .alchemist-drawer-filler { --filler-display: var(--filler-5); }
+}
+
+@container (min-width: 1290px) {
+  .alchemist-cabinet__drawers { --columns: 6; }
+  .alchemist-drawer-filler { --filler-display: var(--filler-6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alchemist-drawer .alchemist-drawer__face {
+    transition: none;
+  }
+
+  .alchemist-drawer:is(:hover, [aria-pressed='true']) .alchemist-drawer__face {
+    translate: none;
+  }
+}
+
+.alchemist-worktop .alchemist-selection {
+  --tray-angle: 23deg;
+  position: relative;
+  isolation: isolate;
+  inline-size: calc(100% - clamp(26px, 6vw, 72px));
+  max-inline-size: 58rem;
+  margin: clamp(28px, 5vw, 64px) auto 0;
+  padding: clamp(1.75rem, 5vw, 3.25rem) clamp(1.25rem, 7vw, 5rem);
+  padding-block-end: clamp(5.75rem, 9vw, 7rem);
+  text-align: center;
+  color: var(--elixir-text);
+}
+
+.alchemist-selection__tray {
+  position: absolute;
+  z-index: -1;
+  inset: -5% 0 -3%;
+  transform: perspective(1050px) rotateX(var(--tray-angle));
+  border: 1px solid #a1723d;
+  border-radius: 37% 37% 31% 31% / 54% 54% 42% 42%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 28% 87%, #e4a95c69, transparent 39%),
+    radial-gradient(ellipse at 72% 12%, #f6c37b5e, transparent 34%),
+    linear-gradient(157deg, #1d130b9c, #94633955 46%, #26160eb5),
+    url('./assets/ingredients/drawer-front.png') 50% 15% / 140% 1800% no-repeat,
+    #634222;
+  box-shadow: inset 0 2px 2px #ffe0a6a6, inset 0 -3px 4px #2c1a0d,
+    inset 0 0 0 5px #4428178c, inset 0 0 0 6px #d598555e,
+    0 2px 0 #805128, 0 6px 0 #312013, 0 9px 5px -2px #140b06d9,
+    0 18px 24px -11px #0a0503;
+}
+
+.alchemist-selection__tray::before {
+  position: absolute;
+  inset: clamp(9px, 1.5vw, 16px);
+  inset-block-end: clamp(18px, 2.5vw, 30px);
+  border: 1px solid #af7c44;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at 13% 69%, #3b473b85, transparent 42%),
+    radial-gradient(ellipse at 77% 26%, #db9a5c46, transparent 36%),
+    linear-gradient(149deg, #442e1bd9, #241911ef 62%, #432e1cce),
+    url('./assets/ingredients/drawer-front.png') 50% 15% / 140% 1800% no-repeat,
+    #312219;
+  box-shadow: inset 0 3px 16px 3px #1a100a, inset 0 -2px 8px #bc8e5133, 0 0 0 2px #4c331e;
+  pointer-events: none;
+  content: '';
+}
+
+.alchemist-selection__tray::after {
+  position: absolute;
+  inset: auto 19% 2px;
+  block-size: clamp(12px, 2.1vw, 26px);
+  border-radius: 0 0 40% 40% / 0 0 72% 72%;
+  background: url('./assets/ingredients/cabinet-crown.png') center 83% / 100% auto no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 15% 85%, transparent);
+  box-shadow: 0 3px 3px #241308a8;
+  pointer-events: none;
+  content: '';
+}
+
+.alchemist-worktop .alchemist-selection:has(li:nth-child(13)) {
+  --tray-angle: 5deg;
+}
+
+@media (max-width: 600px) {
+  .alchemist-worktop .alchemist-selection {
+    --tray-angle: 10deg;
+  }
+
+  .alchemist-selection__tray {
+    border-radius: 27% 27% 30% 30% / 39% 39% 42% 42%;
+  }
+}
+
+.alchemist-selection h2 {
+  margin: 0 0 var(--space-2);
+  font: 500 clamp(1.5rem, 3vw, 2.25rem) / 1.1 var(--font-display);
+}
+
+.alchemist-selection > p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.alchemist-selection ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--space-4);
+  margin-block: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.alchemist-selection li {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.alchemist-selection__remove {
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 500 1.125rem var(--font-display);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.alchemist-selection__remove span {
+  margin-inline-start: var(--space-2);
+  color: var(--elixir-gold);
+}
+
+.alchemist-selection__remove:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.alchemist-selection > .section-heading__action {
+  border-block-start: 1px solid var(--elixir-contour);
+}
+
+.alchemist-selection__elixir {
+  position: absolute;
+  inset: auto 0 -29px;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  max-width: 90%;
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--elixir-text);
+  font: 600 clamp(1rem, 2.4vw, 1.375rem) / 1.2 var(--font-display);
+  cursor: pointer;
+}
+
+.alchemist-selection__emerald {
+  position: relative;
+  display: block;
+  inline-size: clamp(58px, 8vw, 76px);
+  aspect-ratio: 1;
+  border: 1px solid #ae8152;
+  border-radius: 50%;
+  background: radial-gradient(circle at 44% 36%, transparent 53%, #27170db0 72%),
+    url('./assets/ingredients/cabinet-crown.png') 50% 57.7% / 2800% 945% no-repeat,
+    #513219;
+  box-shadow: inset 0 0 0 2px #432811, 0 5px 8px #170e08, 0 0 16px #25e29742;
+}
+
+.alchemist-selection__emerald::before {
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 49% 77%, #34ff9869, transparent 70%);
+  mix-blend-mode: screen;
+  content: '';
+}
+
+.alchemist-selection__elixir:enabled:hover .alchemist-selection__emerald {
+  box-shadow: inset 0 0 0 2px #704b2b, 0 5px 8px #170e08, 0 0 24px #48f3ad9c;
+}
+
+.alchemist-selection__elixir:disabled {
+  cursor: default;
+}
+
+.alchemist-selection__elixir:disabled .alchemist-selection__emerald {
+  filter: saturate(0.55) brightness(0.75);
+}
+
+.alchemist-selection__remove:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+}
